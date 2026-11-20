@@ -4,6 +4,13 @@ Use this log when a finding needs follow-up, changes an implementation decision,
 
 ## Open
 
+### RB-013 · Repository-wide Ruff checks include vendored skill
+
+- **Milestone:** [M3](milestones/03-evaluation.md)
+- **Type and status:** Existing maintenance issue, open; does not block scoped project checks.
+- **Observation:** `uv run --locked --offline ruff check .` and `ruff format --check .` report lint and formatting findings in the copied optional skill under `.codex/skills/ui-ux-pro-max`. The application sources, tests and M3 dataset builder pass scoped Ruff and format checks.
+- **Next action:** Decide whether to exclude vendored skill scripts in Ruff configuration or maintain them under the project formatter before relying on repository-wide Ruff commands.
+
 ### RB-011 · OpenRouter endpoint and authorization diagnostics
 
 - **Milestone:** [M2](milestones/02-grounded-answers.md)

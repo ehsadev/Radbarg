@@ -1,0 +1,438 @@
+"""Build the small, redistributable synthetic M3 evaluation corpus."""
+
+import hashlib
+import json
+from pathlib import Path
+
+import pymupdf
+
+from radbarg.pdf import extract_pdf
+
+ROOT = Path(__file__).resolve().parent
+LICENSE = "CC0-1.0"
+
+# Each pair describes the same synthetic fact in both languages. Keep each
+# sentence short so every physical page contains several separately labeled
+# evidence units while remaining within the application's chunk budget.
+FACTS = [
+    (
+        "Cedar Library lends a member up to six books at once.",
+        "عضو کتابخانهٔ سدر می‌تواند هم‌زمان حداکثر شش کتاب امانت بگیرد.",
+        "How many books may one Cedar Library member borrow at a time?",
+        "عضو کتابخانهٔ سدر در هر نوبت حداکثر چند کتاب می‌تواند امانت بگیرد؟",
+    ),
+    (
+        "Standard Cedar Library loans are due after fourteen days.",
+        "کتاب‌های امانت عادی کتابخانهٔ سدر باید پس از چهارده روز بازگردانده شوند.",
+        "When are standard Cedar Library loans due?",
+        "مهلت بازگرداندن کتاب‌های امانت عادی کتابخانهٔ سدر چند روز است؟",
+    ),
+    (
+        "The Cedar Library return box is beside the north entrance.",
+        "صندوق بازگرداندن کتاب کتابخانهٔ سدر کنار ورودی شمالی است.",
+        "Where is the Cedar Library book return box?",
+        "صندوق بازگرداندن کتاب کتابخانهٔ سدر کجا قرار دارد؟",
+    ),
+    (
+        "The quiet study room at Cedar Library is on the second floor.",
+        "اتاق مطالعهٔ آرام کتابخانهٔ سدر در طبقهٔ دوم قرار دارد.",
+        "Which floor contains Cedar Library's quiet study room?",
+        "اتاق مطالعهٔ آرام کتابخانهٔ سدر در کدام طبقه است؟",
+    ),
+    (
+        "Cedar Library opens at 8:30 a.m. on weekdays.",
+        "کتابخانهٔ سدر در روزهای کاری ساعت ۸:۳۰ صبح باز می‌شود.",
+        "What time does Cedar Library open on weekdays?",
+        "کتابخانهٔ سدر در روزهای کاری چه ساعتی باز می‌شود؟",
+    ),
+    (
+        "Public visits at Sarv Observatory begin on Thursdays at 7 p.m.",
+        "بازدید عمومی رصدخانهٔ سرو پنج‌شنبه‌ها ساعت ۱۹ آغاز می‌شود.",
+        "On which day and at what time do public visits begin at Sarv Observatory?",
+        "بازدید عمومی رصدخانهٔ سرو چه روزی و ساعت چند آغاز می‌شود؟",
+    ),
+    (
+        "Student groups book Sarv Observatory visits through the Saba system.",
+        "گروه‌های دانش‌آموزی بازدید رصدخانهٔ سرو را از طریق سامانهٔ صبا رزرو می‌کنند.",
+        "Which system do student groups use to book Sarv Observatory visits?",
+        "گروه‌های دانش‌آموزی برای رزرو بازدید رصدخانهٔ سرو از کدام سامانه استفاده می‌کنند؟",
+    ),
+    (
+        "Sarv Observatory's solar camera is in the eastern dome.",
+        "دوربین خورشیدی رصدخانهٔ سرو در گنبد شرقی قرار دارد.",
+        "In which dome is the solar camera at Sarv Observatory?",
+        "دوربین خورشیدی رصدخانهٔ سرو در کدام گنبد قرار دارد؟",
+    ),
+    (
+        "Visitors must complete form 21 to use the mapping instrument at Sarv Observatory.",
+        "بازدیدکنندگان برای استفاده از ابزار نقشه‌برداری رصدخانهٔ سرو باید فرم ۲۱ را تکمیل کنند.",
+        "Which form must visitors complete to use Sarv Observatory's mapping instrument?",
+        "بازدیدکنندگان برای استفاده از ابزار نقشه‌برداری رصدخانهٔ سرو باید کدام فرم را تکمیل کنند؟",
+    ),
+    (
+        "Sarv Observatory closes to visitors at 10 p.m.",
+        "رصدخانهٔ سرو ساعت ۲۲ برای بازدیدکنندگان تعطیل می‌شود.",
+        "At what time does Sarv Observatory close to visitors?",
+        "رصدخانهٔ سرو چه ساعتی برای بازدیدکنندگان تعطیل می‌شود؟",
+    ),
+    (
+        "The Riverbend Museum's history gallery is on the first floor.",
+        "تالار تاریخ موزهٔ ریوربند در طبقهٔ اول قرار دارد.",
+        "On which floor is the Riverbend Museum history gallery?",
+        "تالار تاریخ موزهٔ ریوربند در کدام طبقه قرار دارد؟",
+    ),
+    (
+        "Riverbend Museum is closed every Monday.",
+        "موزهٔ ریوربند هر دوشنبه تعطیل است.",
+        "Which day is Riverbend Museum closed?",
+        "موزهٔ ریوربند چه روزی تعطیل است؟",
+    ),
+    (
+        "The Riverbend Museum audio guide is available in four languages.",
+        "راهنمای صوتی موزهٔ ریوربند به چهار زبان در دسترس است.",
+        "In how many languages is the Riverbend Museum audio guide available?",
+        "راهنمای صوتی موزهٔ ریوربند به چند زبان در دسترس است؟",
+    ),
+    (
+        "Children under twelve enter Riverbend Museum free of charge.",
+        "ورود کودکان زیر دوازده سال به موزهٔ ریوربند رایگان است.",
+        "Which children can enter Riverbend Museum without charge?",
+        "ورود کدام کودکان به موزهٔ ریوربند رایگان است؟",
+    ),
+    (
+        "Riverbend Museum guided tours start at 11 a.m. and 3 p.m.",
+        "تورهای راهنمای موزهٔ ریوربند ساعت ۱۱ صبح و ۱۵ برگزار می‌شوند.",
+        "At what times do guided tours start at Riverbend Museum?",
+        "تورهای راهنمای موزهٔ ریوربند چه ساعت‌هایی آغاز می‌شوند؟",
+    ),
+    (
+        "Willow Garden's west gate opens at 6 a.m.",
+        "دروازهٔ غربی باغ ویلو ساعت ۶ صبح باز می‌شود.",
+        "What time does the west gate at Willow Garden open?",
+        "دروازهٔ غربی باغ ویلو چه ساعتی باز می‌شود؟",
+    ),
+    (
+        "The rose collection at Willow Garden contains 32 varieties.",
+        "مجموعهٔ گل رز باغ ویلو شامل ۳۲ گونه است.",
+        "How many rose varieties are in the Willow Garden collection?",
+        "مجموعهٔ گل رز باغ ویلو چند گونه دارد؟",
+    ),
+    (
+        "Willow Garden's greenhouse is beside the south pond.",
+        "گلخانهٔ باغ ویلو کنار برکهٔ جنوبی قرار دارد.",
+        "Where is the greenhouse at Willow Garden?",
+        "گلخانهٔ باغ ویلو کجا قرار دارد؟",
+    ),
+    (
+        "Willow Garden loans visitors a wheelchair at the east gate.",
+        "باغ ویلو در دروازهٔ شرقی به بازدیدکنندگان ویلچر امانت می‌دهد.",
+        "Where can a visitor borrow a wheelchair at Willow Garden?",
+        "بازدیدکننده از کدام دروازهٔ باغ ویلو می‌تواند ویلچر امانت بگیرد؟",
+    ),
+    (
+        "Willow Garden's guided bird walks begin at 7 a.m. on Saturdays.",
+        "پیاده‌روی راهنمای پرنده‌نگری باغ ویلو شنبه‌ها ساعت ۷ صبح آغاز می‌شود.",
+        "When do guided bird walks begin at Willow Garden?",
+        "پیاده‌روی راهنمای پرنده‌نگری باغ ویلو چه زمانی آغاز می‌شود؟",
+    ),
+    (
+        "The Harbor Community Lab lends a microscope for two hours per visit.",
+        "آزمایشگاه اجتماعی هاربر در هر نوبت میکروسکوپ را برای دو ساعت امانت می‌دهد.",
+        "How long may a visitor borrow a microscope at Harbor Community Lab?",
+        "بازدیدکننده در آزمایشگاه اجتماعی هاربر برای چه مدتی می‌تواند میکروسکوپ امانت بگیرد؟",
+    ),
+    (
+        "Harbor Community Lab's robotics club meets on Wednesdays.",
+        "باشگاه رباتیک آزمایشگاه اجتماعی هاربر چهارشنبه‌ها تشکیل می‌شود.",
+        "On which day does the Harbor Community Lab robotics club meet?",
+        "باشگاه رباتیک آزمایشگاه اجتماعی هاربر چه روزی تشکیل می‌شود؟",
+    ),
+    (
+        "The Harbor Community Lab computer room has twelve workstations.",
+        "اتاق رایانهٔ آزمایشگاه اجتماعی هاربر دوازده ایستگاه کاری دارد.",
+        "How many workstations are in the Harbor Community Lab computer room?",
+        "اتاق رایانهٔ آزمایشگاه اجتماعی هاربر چند ایستگاه کاری دارد؟",
+    ),
+    (
+        "Harbor Community Lab workshops require advance registration online.",
+        "کارگاه‌های آزمایشگاه اجتماعی هاربر به ثبت‌نام اینترنتی از پیش نیاز دارند.",
+        "How should visitors register for Harbor Community Lab workshops?",
+        "بازدیدکنندگان چگونه باید برای کارگاه‌های آزمایشگاه اجتماعی هاربر ثبت‌نام کنند؟",
+    ),
+    (
+        "The Harbor Community Lab's accessible entrance is on Pine Street.",
+        "ورودی دسترس‌پذیر آزمایشگاه اجتماعی هاربر در خیابان پاین است.",
+        "Which street has the accessible entrance to Harbor Community Lab?",
+        "ورودی دسترس‌پذیر آزمایشگاه اجتماعی هاربر در کدام خیابان است؟",
+    ),
+]
+
+UNANSWERABLE = [
+    (
+        "Does Cedar Library charge a late return fee?",
+        "آیا کتابخانهٔ سدر جریمهٔ دیرکرد می‌گیرد؟",
+    ),
+    (
+        "What is the price of a Riverbend Museum annual pass?",
+        "قیمت کارت سالانهٔ موزهٔ ریوربند چقدر است؟",
+    ),
+    (
+        "Can visitors buy lunch at Willow Garden?",
+        "آیا بازدیدکنندگان می‌توانند در باغ ویلو ناهار بخرند؟",
+    ),
+    (
+        "Is parking free at Harbor Community Lab?",
+        "آیا پارکینگ آزمایشگاه اجتماعی هاربر رایگان است؟",
+    ),
+    (
+        "How many stars can be seen through Sarv Observatory's telescope tonight?",
+        "امشب از تلسکوپ رصدخانهٔ سرو چند ستاره دیده می‌شود؟",
+    ),
+]
+
+AMBIGUOUS = [
+    ("Where is the entrance?", "ورودی کجاست؟"),
+    ("When does it open?", "چه زمانی باز می‌شود؟"),
+    ("How many are available?", "چندتا در دسترس است؟"),
+    ("Which floor is it on?", "در کدام طبقه است؟"),
+    ("Where can I borrow one?", "از کجا می‌توانم یکی امانت بگیرم؟"),
+]
+
+
+def write_pdf(path: Path, lang: str, facts: list[str]) -> None:
+    with pymupdf.open() as pdf:
+        for page_index in range(len(facts)):
+            page = pdf.new_page(width=595, height=842)
+            direction = "rtl" if lang == "fa" else "ltr"
+            align = "right" if lang == "fa" else "left"
+            heading = (
+                "راهنمای مکان‌های شهری" if lang == "fa" else "Community Places Guide"
+            )
+            html = (
+                f'<div dir="{direction}"><h1 style="text-align:{align}">{heading}</h1>'
+                + f"<p>{facts[page_index]}</p>"
+                + "</div>"
+            )
+            spare_height, scale = page.insert_htmlbox(
+                page.rect + (55, 60, -55, -45),
+                html,
+                css=(
+                    "body { font-size: 15pt; font-family: sans-serif; } "
+                    "h1 { font-size: 24pt; color: #234351; } "
+                    f"h1, p {{ text-align: {align}; margin-bottom: 20pt; }}"
+                ),
+                scale_low=1,
+            )
+            if spare_height < 0 or scale != 1:
+                raise RuntimeError(
+                    f"content did not fit on {path.name} page {page_index + 1}"
+                )
+        pdf.set_metadata(
+            {
+                "title": "Radbarg synthetic evaluation corpus",
+                "author": "Radbarg project",
+                "subject": "Original synthetic CC0 text",
+                "creationDate": "D:20260101000000Z",
+                "modDate": "D:20260101000000Z",
+            }
+        )
+        pdf.subset_fonts()
+        pdf.save(path, garbage=4, deflate=True)
+
+
+def main() -> None:
+    en_pdf = ROOT / "community-en.pdf"
+    fa_pdf = ROOT / "community-fa.pdf"
+    write_pdf(en_pdf, "en", [fact[0] for fact in FACTS])
+    write_pdf(fa_pdf, "fa", [fact[1] for fact in FACTS])
+    en_excerpts = [page.raw_text.strip() for page in extract_pdf(en_pdf).pages]
+    fa_excerpts = [page.raw_text.strip() for page in extract_pdf(fa_pdf).pages]
+
+    documents = []
+    for path, lang, source in (
+        (en_pdf, "en", "Original synthetic English community guide"),
+        (fa_pdf, "fa", "Original synthetic Persian community guide"),
+    ):
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        documents.append(
+            {
+                "document_id": digest,
+                "path": path.name,
+                "language": lang,
+                "source": source,
+                "license": LICENSE,
+                "sha256": digest,
+            }
+        )
+    manifest = {
+        "corpus_version": "m3-v1",
+        "cases_version": "m3-v1",
+        "documents": documents,
+    }
+    (ROOT / "manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+
+    cases: list[dict[str, object]] = []
+    for index, (en_fact, fa_fact, en_q, fa_q) in enumerate(FACTS):
+        page_number = index + 1
+        split = "development" if index < 12 else "comparison"
+        for lang, question, answer, evidence_lang, excerpt, document in (
+            ("en", en_q, en_fact, "en", en_excerpts[index], documents[0]),
+            ("fa", fa_q, fa_fact, "fa", fa_excerpts[index], documents[1]),
+        ):
+            cases.append(
+                {
+                    "id": f"{lang}-fact-{index + 1:02d}",
+                    "split": split,
+                    "question": question,
+                    "question_language": lang,
+                    "category": "direct_lookup",
+                    "expected_behavior": "answer",
+                    "reference_answer": answer,
+                    "evidence": [
+                        {
+                            "document_id": document["document_id"],
+                            "page_number": page_number,
+                            "language": evidence_lang,
+                            "excerpt": excerpt,
+                        }
+                    ],
+                }
+            )
+
+    # Cross-language cases use comparison-only facts to prevent development
+    # paraphrases from leaking the same evidence units into the frozen set.
+    for index in range(12, 25):
+        en_fact, fa_fact, en_q, fa_q = FACTS[index]
+        page_number = index + 1
+        cases.extend(
+            [
+                {
+                    "id": f"en-fa-cross-{index + 1:02d}",
+                    "split": "comparison",
+                    "question": en_q,
+                    "question_language": "en",
+                    "category": "cross_language",
+                    "expected_behavior": "answer",
+                    "reference_answer": en_fact,
+                    "evidence": [
+                        {
+                            "document_id": documents[1]["document_id"],
+                            "page_number": page_number,
+                            "language": "fa",
+                            "excerpt": fa_excerpts[index],
+                        }
+                    ],
+                },
+                {
+                    "id": f"fa-en-cross-{index + 1:02d}",
+                    "split": "comparison",
+                    "question": fa_q,
+                    "question_language": "fa",
+                    "category": "cross_language",
+                    "expected_behavior": "answer",
+                    "reference_answer": fa_fact,
+                    "evidence": [
+                        {
+                            "document_id": documents[0]["document_id"],
+                            "page_number": page_number,
+                            "language": "en",
+                            "excerpt": en_excerpts[index],
+                        }
+                    ],
+                },
+            ]
+        )
+
+    for index in range(5):
+        en_fact, fa_fact, en_q, fa_q = FACTS[index]
+        second = FACTS[index + 5]
+        cases.append(
+            {
+                "id": f"multi-doc-{index + 1:02d}",
+                "split": "development",
+                "question": f"{en_q} Also, {second[2].lower()}",
+                "question_language": "en",
+                "category": "multiple_documents",
+                "expected_behavior": "answer",
+                "reference_answer": f"{en_fact} {second[0]}",
+                "evidence": [
+                    {
+                        "document_id": documents[0]["document_id"],
+                        "page_number": index + 1,
+                        "language": "en",
+                        "excerpt": en_excerpts[index],
+                    },
+                    {
+                        "document_id": documents[0]["document_id"],
+                        "page_number": index + 6,
+                        "language": "en",
+                        "excerpt": en_excerpts[index + 5],
+                    },
+                ],
+            }
+        )
+
+    for index, (en_q, fa_q) in enumerate(UNANSWERABLE, start=1):
+        cases.append(
+            {
+                "id": f"unanswerable-{index:02d}",
+                "split": "development",
+                "question": en_q,
+                "question_language": "en",
+                "category": "unanswerable",
+                "expected_behavior": "abstain",
+                "reference_answer": "The supplied guides do not provide this information.",
+                "evidence": [],
+            }
+        )
+        cases.append(
+            {
+                "id": f"fa-unanswerable-{index:02d}",
+                "split": "development",
+                "question": fa_q,
+                "question_language": "fa",
+                "category": "unanswerable",
+                "expected_behavior": "abstain",
+                "reference_answer": "این اطلاعات در راهنماهای ارائه‌شده نیست.",
+                "evidence": [],
+            }
+        )
+
+    for index, (en_q, fa_q) in enumerate(AMBIGUOUS, start=1):
+        cases.append(
+            {
+                "id": f"ambiguous-{index:02d}",
+                "split": "development",
+                "question": en_q,
+                "question_language": "en",
+                "category": "ambiguous",
+                "expected_behavior": "clarify",
+                "reference_answer": "Which place or item do you mean?",
+                "evidence": [],
+            }
+        )
+        cases.append(
+            {
+                "id": f"fa-ambiguous-{index:02d}",
+                "split": "development",
+                "question": fa_q,
+                "question_language": "fa",
+                "category": "ambiguous",
+                "expected_behavior": "clarify",
+                "reference_answer": "منظورتان کدام مکان یا وسیله است؟",
+                "evidence": [],
+            }
+        )
+
+    with (ROOT / "cases.jsonl").open("w", encoding="utf-8", newline="\n") as stream:
+        for case in cases:
+            stream.write(
+                json.dumps(case, ensure_ascii=False, separators=(",", ":")) + "\n"
+            )
+    print(f"Built {len(cases)} cases in {ROOT}")
+
+
+if __name__ == "__main__":
+    main()

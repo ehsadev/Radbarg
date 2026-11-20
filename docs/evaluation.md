@@ -6,6 +6,7 @@ Start labeling passages during M1 so retrieval can be measured independently of 
 
 - Use a versioned, redistributable corpus. Keep a manifest with a stable document ID, original source, license and file SHA-256. Keep private PDFs and provider secrets outside the repository.
 - Each JSONL case should have `id`, `question`, `question_language` (`fa`, `en` or `mixed`), `category`, `expected_behavior` (`answer`, `abstain` or `clarify`), `reference_answer` and `evidence`.
+- Versioned benchmark cases also record a `split` (`development` or frozen `comparison`). Keep evidence units disjoint across splits so paraphrases or cross-language variants cannot leak comparison evidence into development tuning.
 - Each evidence entry identifies a stable `document_id`, one-based physical `page_number` and a short `excerpt`. Add a short label note if multiple alternate passages are valid. Evidence labels should survive a change in chunking.
 - Cover direct lookup, multiple sections, multiple documents, questions with no answer, and ambiguous questions. Include Persian-to-Persian, English-to-English and cross-language cases. Record the evidence languages as well as the question language.
 - Use a small development subset for iteration and reserve a fixed comparison set before tuning. Record which cases were excluded or relabeled and why.

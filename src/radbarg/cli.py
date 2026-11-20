@@ -1,6 +1,7 @@
 """Command-line entry point for Radbarg."""
 
 import argparse
+import json
 import os
 import sys
 from collections.abc import Sequence
@@ -89,10 +90,31 @@ def main(argv: Sequence[str] | None = None) -> int:
         action="store_true",
         help="Generate a cited answer using a configured model provider.",
     )
+    evaluation_parser = subparsers.add_parser(
+        "evaluate", help="Validate or run a versioned evaluation dataset."
+    )
+    evaluation_commands = evaluation_parser.add_subparsers(
+        dest="evaluation_command", required=True
+    )
+    validate_parser = evaluation_commands.add_parser(
+        "validate", help="Validate dataset schema, hashes, pages and evidence."
+    )
+    validate_parser.add_argument("dataset", type=Path)
 
     args = parser.parse_args(argv)
     if args.command is None:
         parser.print_help()
+        return 0
+
+    if args.command == "evaluate":
+        from radbarg.evaluation import DatasetValidationError, validate_dataset
+
+        try:
+            summary = validate_dataset(args.dataset)
+        except (DatasetValidationError, PdfError, OSError) as exc:
+            print(f"evaluation dataset error: {exc}", file=sys.stderr)
+            return 1
+        print(json.dumps(summary.__dict__, ensure_ascii=False, indent=2))
         return 0
 
     if args.command == "search" and (args.top_k < 1 or not args.query.strip()):

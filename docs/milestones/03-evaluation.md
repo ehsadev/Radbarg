@@ -1,13 +1,13 @@
 # M3 · RAG evaluation
 
-**Status:** Planned.  
+**Status:** In progress; step 03.1 complete.
 **Depends on:** [M2](02-grounded-answers.md). Evidence labeling begins in [M1](01-pdf-retrieval.md).
 
 **Goal:** Produce reproducible retrieval and answer quality results for a bilingual baseline and a controlled comparison.
 
 ## Current scope and execution record
 
-- **Starting point:** M1 provides two redistributable CC0 synthetic PDFs (one Persian, one English), a manifest and seven labeled cases. This does not yet meet the requirement for 50 representative cases; adding many paraphrases over this small corpus may measure prompt variation more than broad retrieval quality. The dataset phase must either expand the evidence corpus or explicitly report this limitation and avoid overstating representativeness.
+- **Starting point:** M1 provides two redistributable CC0 synthetic PDFs (one Persian, one English), a manifest and seven labeled cases. M3 creates a separate two-document synthetic corpus with 50 distinct facts and 101 labeled questions, and explicitly limits claims to this controlled learning corpus rather than implying broad real-world representativeness.
 - **Step 03.1 inputs:** the existing M1 PDF corpus, SHA-256 manifest and JSONL labels; evaluation protocol requirements for language, category, cross-language, multi-document, ambiguous and unanswerable cases.
 - **Step 03.1 expected output:** versioned evaluation data with a stable schema, unique IDs, references and evidence in one-based physical pages; manifest and validation report.
 - **Step 03.1 planned verification:** validate every record and cross-reference against manifest IDs; verify document hashes and evidence excerpts against extracted physical pages; report language/category/behavior coverage and total cases.
@@ -36,12 +36,16 @@ Version a redistributable corpus and at least 50 representative labeled cases. R
 | 03.3 | Frozen comparison cases and recorded baseline configuration. | Baseline run with raw predictions and metrics by slice. | Check that all cases are accounted for and investigate representative misses in both languages. |
 | 03.4 | The same comparison cases and exactly one material retrieval change. | Comparative report with deltas, limitations and failure analysis. | Verify that the controlled settings match and that conclusions agree with the measured results. |
 
-- [ ] 03.1 Complete and validate the labeled dataset.
+- [x] 03.1 Complete and validate the labeled dataset.
 - [ ] 03.2 Implement and verify evaluation metrics.
 - [ ] 03.3 Run and review the baseline.
 - [ ] 03.4 Run and review one controlled comparison.
 
 ## Activity and review
 
-- **2026-11-21 · M3 started.** Read the dashboard, M3 plan, architecture, evaluation protocol and documentation workflow. The active first unchecked step is 03.1. Recorded inputs, outputs, acceptance checks and phase commit boundaries above before implementation. Initial review found only seven cases over two synthetic PDFs, below the 50-case requirement; corpus representativeness is an explicit decision/risk for this milestone.
-- Implementation and checks are pending. The first review is corpus coverage and label quality.
+- **2026-11-21 · M3 started.** Read the dashboard, M3 plan, architecture, evaluation protocol and documentation workflow. The active first unchecked step was 03.1. Recorded inputs, outputs, acceptance checks and phase commit boundaries above before implementation. Started with the seven M1 labels and expanded to 101 labeled cases over 50 distinct evidence facts; real-world representativeness remains limited by the deliberately synthetic corpus.
+- **2026-11-21 · Step 03.1 dataset.** Added `data/m3/` with two original CC0 PDFs (25 evidence pages per language), a content-hash manifest and 101 versioned JSONL cases over 50 unique physical-page evidence units. Slices: 49 development / 52 frozen comparison; 53 English and 48 Persian questions; 50 direct lookup, 26 cross-language, 5 multi-document, 10 unanswerable and 10 ambiguous. The same evidence units do not cross the development/comparison boundary. The corpus is controlled synthetic content in five fictional institution domains; results must not be generalized to real PDF collections.
+- Added `radbarg evaluate validate data/m3`. It checks schema values, unique IDs, manifest hash/document-ID agreement, safe paths, physical page existence, evidence-language consistency, normalized excerpt presence, answer/evidence consistency and split leakage. The excerpt labels preserve exact extractor page text for traceability.
+- Verification: `uv run --locked --offline radbarg evaluate validate data/m3` reported 2 documents, 101 cases and 50 evidence units with the slices above. The validator's three focused tests verify slice counts, a bad excerpt and a changed source hash. Broader offline suite and static checks are recorded below before commit.
+- Checks: `uv run --locked --offline ruff check src tests data/m3/build_dataset.py` passed; the matching scoped format check passed; `uv run --locked --offline mypy` passed for 15 source/test files; `uv run --locked --offline pytest` passed all 30 tests. Repository-wide Ruff checks were also attempted and fail on pre-existing lint/format findings in `.codex/skills/ui-ux-pro-max`; those vendored optional-skill files were not changed. See [RB-013](../issues.md#rb-013--repository-wide-ruff-checks-include-vendored-skill).
+- The active next unchecked step is 03.2: implement metric aggregation with hand-calculated fixtures.

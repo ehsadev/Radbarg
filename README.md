@@ -44,6 +44,7 @@ The first run also needs the local E5 model artifacts described above.
 ## Verify a change
 
 ```sh
+uv run --locked radbarg evaluate validate data/m3
 uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked mypy

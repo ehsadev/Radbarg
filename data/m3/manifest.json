@@ -1,0 +1,22 @@
+{
+  "corpus_version": "m3-v1",
+  "cases_version": "m3-v1",
+  "documents": [
+    {
+      "document_id": "8e48fb4dc87d9806a67469a6c10359fcd3d88dcf14f98b1224fb314c41ba477a",
+      "path": "community-en.pdf",
+      "language": "en",
+      "source": "Original synthetic English community guide",
+      "license": "CC0-1.0",
+      "sha256": "8e48fb4dc87d9806a67469a6c10359fcd3d88dcf14f98b1224fb314c41ba477a"
+    },
+    {
+      "document_id": "db7df9fbcb4347f223e1f4298b529f5d1c20d5e38ec305400af7506e211efb50",
+      "path": "community-fa.pdf",
+      "language": "fa",
+      "source": "Original synthetic Persian community guide",
+      "license": "CC0-1.0",
+      "sha256": "db7df9fbcb4347f223e1f4298b529f5d1c20d5e38ec305400af7506e211efb50"
+    }
+  ]
+}

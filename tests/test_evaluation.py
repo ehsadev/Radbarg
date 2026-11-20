@@ -13,8 +13,8 @@ DATASET = Path(__file__).resolve().parents[1] / "data" / "m3"
 def test_validate_m3_dataset_reports_slices_and_frozen_split() -> None:
     summary = validate_dataset(DATASET)
 
-    assert summary.corpus_version == "m3-v2"
-    assert summary.cases_version == "m3-v2"
+    assert summary.corpus_version == "m3-v3"
+    assert summary.cases_version == "m3-v3"
     assert summary.documents == 2
     assert summary.cases == 101
     assert summary.evidence_units == 50
@@ -54,6 +54,24 @@ def test_validate_dataset_rejects_hash_mismatch(tmp_path: Path) -> None:
     path.write_bytes(path.read_bytes() + b"changed")
 
     with pytest.raises(DatasetValidationError, match="SHA-256/document_id mismatch"):
+        validate_dataset(copy)
+
+
+def test_validate_dataset_rejects_same_language_cross_language_label(
+    tmp_path: Path,
+) -> None:
+    copy = tmp_path / "dataset"
+    shutil.copytree(DATASET, copy)
+    cases_path = copy / "cases.jsonl"
+    cases = [json.loads(line) for line in cases_path.read_text("utf-8").splitlines()]
+    case = next(case for case in cases if case["id"] == "en-fa-cross-13")
+    case["question_language"] = "fa"
+    cases_path.write_text(
+        "".join(json.dumps(item, ensure_ascii=False) + "\n" for item in cases),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(DatasetValidationError, match="opposite-language evidence"):
         validate_dataset(copy)
 
 
@@ -98,5 +116,5 @@ def test_evaluate_score_cli_writes_report_for_complete_run(
 
     report = json.loads(report_file.read_text("utf-8"))
     assert report["case_count"] == 101
-    assert report["dataset_version"] == "m3-v2"
+    assert report["dataset_version"] == "m3-v3"
     assert "wrote evaluation report" in capsys.readouterr().out

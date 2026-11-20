@@ -30,7 +30,7 @@ def test_retrieval_runner_records_all_cases_and_run_configuration() -> None:
     assert all(row["observed_behavior"] == "not_run" for row in predictions)
     assert all(len(row["hits"]) == 3 for row in predictions)
     assert configuration["code_revision"] == "test-revision"
-    assert configuration["dataset"]["cases_version"] == "m3-v2"
+    assert configuration["dataset"]["cases_version"] == "m3-v3"
     assert configuration["dataset"]["selected_cases"] == 49
     assert configuration["retrieval"]["top_k"] == 3
     assert configuration["generation"]["status"] == "not_run"

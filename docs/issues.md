@@ -4,6 +4,13 @@ Use this log when a finding needs follow-up, changes an implementation decision,
 
 ## Open
 
+### RB-014 · Cross-language cases had same-language duplicates
+
+- **Milestone:** [M3](milestones/03-evaluation.md)
+- **Type and status:** Evaluation label flaw, correction in progress.
+- **Observation:** The first M3 comparison corpus paired translated facts in both PDFs. A diagnostic 52-case v2 retrieval run often retrieved a same-language duplicate on the gold page, while the cross-language case label required the opposite-language copy. This confounded the cross-language retrieval slice; v2 results are excluded from reports.
+- **Correction and verification plan:** Version v3 uses language-exclusive comparison facts and cross-language questions whose evidence occurs only in the opposite-language PDF. The dataset validator now checks that a cross-language case's evidence language differs from its question language. Validate all labels and inspect the v3 cross-language baseline before resolving this issue.
+
 ### RB-013 · Repository-wide Ruff checks include vendored skill
 
 - **Milestone:** [M3](milestones/03-evaluation.md)

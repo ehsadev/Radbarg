@@ -182,6 +182,12 @@ def validate_dataset(directory: Path, *, minimum_cases: int = 50) -> DatasetSumm
                 raise DatasetValidationError(
                     f"{label}: evidence unit appears in both dataset splits"
                 )
+        if category == "cross_language" and any(
+            item.get("language") == question_language for item in raw_evidence
+        ):
+            raise DatasetValidationError(
+                f"{label}: cross-language case requires opposite-language evidence"
+            )
         cases.append(case)
 
     if len(cases) < minimum_cases:

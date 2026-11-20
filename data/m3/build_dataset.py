@@ -108,81 +108,176 @@ FACTS = [
     ),
     (
         "The Riverbend Museum audio guide is available in four languages.",
-        "راهنمای صوتی موزهٔ ریوربند به چهار زبان در دسترس است.",
+        "موزهٔ ریوربند سه‌شنبه‌ها کارگاه سفالگری برگزار می‌کند.",
         "In how many languages is the Riverbend Museum audio guide available?",
-        "راهنمای صوتی موزهٔ ریوربند به چند زبان در دسترس است؟",
+        "کارگاه سفالگری موزهٔ ریوربند چه روزی برگزار می‌شود؟",
     ),
     (
         "Children under twelve enter Riverbend Museum free of charge.",
-        "ورود کودکان زیر دوازده سال به موزهٔ ریوربند رایگان است.",
+        "در نگارخانهٔ غربی موزهٔ ریوربند دوازده نقاشی منظره نمایش داده می‌شود.",
         "Which children can enter Riverbend Museum without charge?",
-        "ورود کدام کودکان به موزهٔ ریوربند رایگان است؟",
+        "در نگارخانهٔ غربی موزهٔ ریوربند چند نقاشی منظره نمایش داده می‌شود؟",
     ),
     (
         "Riverbend Museum guided tours start at 11 a.m. and 3 p.m.",
-        "تورهای راهنمای موزهٔ ریوربند ساعت ۱۱ صبح و ۱۵ برگزار می‌شوند.",
+        "کمد امانت وسایل موزهٔ ریوربند کنار گیشهٔ شمالی است.",
         "At what times do guided tours start at Riverbend Museum?",
-        "تورهای راهنمای موزهٔ ریوربند چه ساعت‌هایی آغاز می‌شوند؟",
+        "کمد امانت وسایل موزهٔ ریوربند کجا قرار دارد؟",
     ),
     (
         "Willow Garden's west gate opens at 6 a.m.",
-        "دروازهٔ غربی باغ ویلو ساعت ۶ صبح باز می‌شود.",
+        "باغ ویلو چهار برکه دارد.",
         "What time does the west gate at Willow Garden open?",
-        "دروازهٔ غربی باغ ویلو چه ساعتی باز می‌شود؟",
+        "باغ ویلو چند برکه دارد؟",
     ),
     (
         "The rose collection at Willow Garden contains 32 varieties.",
-        "مجموعهٔ گل رز باغ ویلو شامل ۳۲ گونه است.",
+        "کتابخانهٔ بذر باغ ویلو چهل گونه بذر دارد.",
         "How many rose varieties are in the Willow Garden collection?",
-        "مجموعهٔ گل رز باغ ویلو چند گونه دارد؟",
+        "کتابخانهٔ بذر باغ ویلو چند گونه بذر دارد؟",
     ),
     (
         "Willow Garden's greenhouse is beside the south pond.",
-        "گلخانهٔ باغ ویلو کنار برکهٔ جنوبی قرار دارد.",
+        "کلاس‌های کمپوست باغ ویلو نخستین دوشنبهٔ هر ماه برگزار می‌شود.",
         "Where is the greenhouse at Willow Garden?",
-        "گلخانهٔ باغ ویلو کجا قرار دارد؟",
+        "کلاس‌های کمپوست باغ ویلو چه زمانی برگزار می‌شود؟",
     ),
     (
         "Willow Garden loans visitors a wheelchair at the east gate.",
-        "باغ ویلو در دروازهٔ شرقی به بازدیدکنندگان ویلچر امانت می‌دهد.",
+        "گلخانهٔ باغ ویلو هر روز ظهر برای سی دقیقه بسته است.",
         "Where can a visitor borrow a wheelchair at Willow Garden?",
-        "بازدیدکننده از کدام دروازهٔ باغ ویلو می‌تواند ویلچر امانت بگیرد؟",
+        "گلخانهٔ باغ ویلو هر روز ظهر برای چه مدتی بسته است؟",
     ),
     (
         "Willow Garden's guided bird walks begin at 7 a.m. on Saturdays.",
-        "پیاده‌روی راهنمای پرنده‌نگری باغ ویلو شنبه‌ها ساعت ۷ صبح آغاز می‌شود.",
+        "گالری ابزار آزمایشگاه اجتماعی هاربر سه چاپگر سه‌بعدی دارد.",
         "When do guided bird walks begin at Willow Garden?",
-        "پیاده‌روی راهنمای پرنده‌نگری باغ ویلو چه زمانی آغاز می‌شود؟",
+        "گالری ابزار آزمایشگاه اجتماعی هاربر چند چاپگر سه‌بعدی دارد؟",
     ),
     (
         "The Harbor Community Lab lends a microscope for two hours per visit.",
-        "آزمایشگاه اجتماعی هاربر در هر نوبت میکروسکوپ را برای دو ساعت امانت می‌دهد.",
+        "شب خانواده و علم آزمایشگاه اجتماعی هاربر نخستین جمعهٔ ماه برگزار می‌شود.",
         "How long may a visitor borrow a microscope at Harbor Community Lab?",
-        "بازدیدکننده در آزمایشگاه اجتماعی هاربر برای چه مدتی می‌تواند میکروسکوپ امانت بگیرد؟",
+        "شب خانواده و علم آزمایشگاه اجتماعی هاربر چه زمانی برگزار می‌شود؟",
     ),
     (
         "Harbor Community Lab's robotics club meets on Wednesdays.",
-        "باشگاه رباتیک آزمایشگاه اجتماعی هاربر چهارشنبه‌ها تشکیل می‌شود.",
+        "آزمایشگاه اجتماعی هاربر با هجده پنل خورشیدی برق‌گیری می‌کند.",
         "On which day does the Harbor Community Lab robotics club meet?",
-        "باشگاه رباتیک آزمایشگاه اجتماعی هاربر چه روزی تشکیل می‌شود؟",
+        "آزمایشگاه اجتماعی هاربر چند پنل خورشیدی دارد؟",
     ),
     (
         "The Harbor Community Lab computer room has twelve workstations.",
-        "اتاق رایانهٔ آزمایشگاه اجتماعی هاربر دوازده ایستگاه کاری دارد.",
+        "آب‌سردکن آزمایشگاه اجتماعی هاربر کنار دیوار غربی قرار دارد.",
         "How many workstations are in the Harbor Community Lab computer room?",
-        "اتاق رایانهٔ آزمایشگاه اجتماعی هاربر چند ایستگاه کاری دارد؟",
+        "آب‌سردکن آزمایشگاه اجتماعی هاربر کجا قرار دارد؟",
     ),
     (
         "Harbor Community Lab workshops require advance registration online.",
-        "کارگاه‌های آزمایشگاه اجتماعی هاربر به ثبت‌نام اینترنتی از پیش نیاز دارند.",
+        "کتابخانهٔ سدر یکشنبه‌ها ساعت ده صبح قصه‌گویی کودکان دارد.",
         "How should visitors register for Harbor Community Lab workshops?",
-        "بازدیدکنندگان چگونه باید برای کارگاه‌های آزمایشگاه اجتماعی هاربر ثبت‌نام کنند؟",
+        "قصه‌گویی کودکان کتابخانهٔ سدر چه زمانی برگزار می‌شود؟",
     ),
     (
         "The Harbor Community Lab's accessible entrance is on Pine Street.",
-        "ورودی دسترس‌پذیر آزمایشگاه اجتماعی هاربر در خیابان پاین است.",
+        "سخنرانی‌های عمومی نجوم رصدخانهٔ سرو نخستین سه‌شنبهٔ ماه برگزار می‌شود.",
         "Which street has the accessible entrance to Harbor Community Lab?",
-        "ورودی دسترس‌پذیر آزمایشگاه اجتماعی هاربر در کدام خیابان است؟",
+        "سخنرانی‌های عمومی نجوم رصدخانهٔ سرو چه زمانی برگزار می‌شود؟",
+    ),
+]
+
+# Cross-language prompts and references target evidence that exists only in the
+# opposite-language PDF. Comparison facts intentionally have no same-language
+# duplicate elsewhere in the corpus.
+EN_QUESTIONS_FOR_PERSIAN_FACTS = [
+    (
+        "On which day does Riverbend Museum hold pottery workshops?",
+        "Riverbend Museum holds pottery workshops on Tuesdays.",
+    ),
+    (
+        "How many landscape paintings are in Riverbend Museum's west gallery?",
+        "The west gallery displays twelve landscape paintings.",
+    ),
+    ("Where is Riverbend Museum's coat locker?", "It is beside the north ticket desk."),
+    ("How many ponds are in Willow Garden?", "Willow Garden has four ponds."),
+    (
+        "How many seed varieties are in Willow Garden's seed library?",
+        "It contains forty seed varieties.",
+    ),
+    (
+        "When does Willow Garden hold compost classes?",
+        "They are held on the first Monday of each month.",
+    ),
+    (
+        "How long is Willow Garden's greenhouse closed at midday?",
+        "It closes for thirty minutes each day at midday.",
+    ),
+    (
+        "How many 3D printers are in Harbor Community Lab's tool gallery?",
+        "The tool gallery has three 3D printers.",
+    ),
+    (
+        "When is Harbor Community Lab's family science evening?",
+        "It is held on the first Friday of each month.",
+    ),
+    (
+        "How many solar panels power Harbor Community Lab?",
+        "The lab has eighteen solar panels.",
+    ),
+    ("Where is Harbor Community Lab's water dispenser?", "It is beside the west wall."),
+    ("When is Cedar Library's children's storytime?", "It is on Sundays at 10 a.m."),
+    (
+        "When does Sarv Observatory hold public astronomy talks?",
+        "They are held on the first Tuesday of each month.",
+    ),
+]
+
+PERSIAN_QUESTIONS_FOR_ENGLISH_FACTS = [
+    (
+        "راهنمای صوتی موزهٔ ریوربند به چند زبان در دسترس است؟",
+        "راهنمای صوتی موزهٔ ریوربند به چهار زبان در دسترس است.",
+    ),
+    (
+        "ورود کدام کودکان به موزهٔ ریوربند رایگان است؟",
+        "کودکان زیر دوازده سال می‌توانند رایگان وارد موزهٔ ریوربند شوند.",
+    ),
+    (
+        "تورهای راهنمای موزهٔ ریوربند چه ساعت‌هایی آغاز می‌شوند؟",
+        "این تورها ساعت ۱۱ صبح و ۱۵ آغاز می‌شوند.",
+    ),
+    (
+        "دروازهٔ غربی باغ ویلو چه ساعتی باز می‌شود؟",
+        "دروازهٔ غربی باغ ویلو ساعت ۶ صبح باز می‌شود.",
+    ),
+    ("مجموعهٔ گل رز باغ ویلو چند گونه دارد؟", "مجموعهٔ گل رز باغ ویلو ۳۲ گونه دارد."),
+    ("گلخانهٔ باغ ویلو کجا قرار دارد؟", "گلخانهٔ باغ ویلو کنار برکهٔ جنوبی است."),
+    (
+        "از کدام دروازهٔ باغ ویلو می‌توان ویلچر امانت گرفت؟",
+        "ویلچر را می‌توان از دروازهٔ شرقی باغ ویلو امانت گرفت.",
+    ),
+    (
+        "پیاده‌روی پرنده‌نگری باغ ویلو چه زمانی آغاز می‌شود؟",
+        "این پیاده‌روی شنبه‌ها ساعت ۷ صبح آغاز می‌شود.",
+    ),
+    (
+        "برای چه مدتی می‌توان میکروسکوپ آزمایشگاه هاربر را امانت گرفت؟",
+        "میکروسکوپ را در هر نوبت می‌توان دو ساعت امانت گرفت.",
+    ),
+    (
+        "باشگاه رباتیک آزمایشگاه هاربر چه روزی تشکیل می‌شود؟",
+        "این باشگاه چهارشنبه‌ها تشکیل می‌شود.",
+    ),
+    (
+        "اتاق رایانهٔ آزمایشگاه هاربر چند ایستگاه کاری دارد؟",
+        "اتاق رایانه دوازده ایستگاه کاری دارد.",
+    ),
+    (
+        "برای کارگاه‌های آزمایشگاه هاربر چگونه باید ثبت‌نام کرد؟",
+        "ثبت‌نام کارگاه‌ها باید از پیش و به‌صورت اینترنتی انجام شود.",
+    ),
+    (
+        "ورودی دسترس‌پذیر آزمایشگاه هاربر در کدام خیابان است؟",
+        "این ورودی در خیابان پاین است.",
     ),
 ]
 
@@ -301,8 +396,8 @@ def main() -> None:
             }
         )
     manifest = {
-        "corpus_version": "m3-v2",
-        "cases_version": "m3-v2",
+        "corpus_version": "m3-v3",
+        "cases_version": "m3-v3",
         "documents": documents,
     }
     (ROOT / "manifest.json").write_text(
@@ -337,21 +432,23 @@ def main() -> None:
                 }
             )
 
-    # Cross-language cases use comparison-only facts to prevent development
-    # paraphrases from leaking the same evidence units into the frozen set.
-    for index in range(12, 25):
-        en_fact, fa_fact, en_q, fa_q = FACTS[index]
+    # Cross-language queries target facts present only in the opposite-language
+    # PDF; there is no same-language translated duplicate to shortcut retrieval.
+    for offset, index in enumerate(range(12, 25)):
+        en_fact, fa_fact, _, _ = FACTS[index]
+        en_question, en_reference = EN_QUESTIONS_FOR_PERSIAN_FACTS[offset]
+        fa_question, fa_reference = PERSIAN_QUESTIONS_FOR_ENGLISH_FACTS[offset]
         page_number = index + 1
         cases.extend(
             [
                 {
                     "id": f"en-fa-cross-{index + 1:02d}",
                     "split": "comparison",
-                    "question": en_q,
+                    "question": en_question,
                     "question_language": "en",
                     "category": "cross_language",
                     "expected_behavior": "answer",
-                    "reference_answer": en_fact,
+                    "reference_answer": en_reference,
                     "evidence": [
                         {
                             "document_id": documents[1]["document_id"],
@@ -364,11 +461,11 @@ def main() -> None:
                 {
                     "id": f"fa-en-cross-{index + 1:02d}",
                     "split": "comparison",
-                    "question": fa_q,
+                    "question": fa_question,
                     "question_language": "fa",
                     "category": "cross_language",
                     "expected_behavior": "answer",
-                    "reference_answer": fa_fact,
+                    "reference_answer": fa_reference,
                     "evidence": [
                         {
                             "document_id": documents[0]["document_id"],

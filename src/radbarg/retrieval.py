@@ -5,7 +5,13 @@ from dataclasses import dataclass
 from math import hypot, isfinite, sumprod
 from typing import Protocol
 
-from radbarg.chunks import Chunk, chunk_document, normalize_for_search
+from radbarg.chunks import (
+    OVERLAP_WORDS,
+    PASSAGE_TOKEN_BUDGET,
+    Chunk,
+    chunk_document,
+    normalize_for_search,
+)
 from radbarg.pdf import ExtractedDocument
 
 
@@ -29,6 +35,8 @@ def search_documents(
     embedder: Embedder,
     *,
     top_k: int = 5,
+    chunk_token_budget: int = PASSAGE_TOKEN_BUDGET,
+    chunk_overlap_words: int = OVERLAP_WORDS,
 ) -> list[SearchHit]:
     query = normalize_for_search(query)
     if not query:
@@ -42,7 +50,12 @@ def search_documents(
     chunks = [
         chunk
         for document in unique_documents.values()
-        for chunk in chunk_document(document, embedder.count_passage_tokens)
+        for chunk in chunk_document(
+            document,
+            embedder.count_passage_tokens,
+            max_tokens=chunk_token_budget,
+            overlap_words=chunk_overlap_words,
+        )
     ]
     if not chunks:
         raise ValueError("no searchable text in the supplied PDFs")

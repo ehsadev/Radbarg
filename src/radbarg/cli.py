@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import subprocess
 import sys
 from collections.abc import Sequence
 from importlib.metadata import version
@@ -107,6 +108,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     score_parser.add_argument("predictions", type=Path)
     score_parser.add_argument("--top-k", type=int, default=5)
     score_parser.add_argument("--output", type=Path)
+    retrieval_parser = evaluation_commands.add_parser(
+        "retrieve", help="Run local retrieval for a dataset split (no LLM calls)."
+    )
+    retrieval_parser.add_argument("dataset", type=Path)
+    retrieval_parser.add_argument(
+        "--split", choices=("development", "comparison", "all"), default="comparison"
+    )
+    retrieval_parser.add_argument("--top-k", type=int, default=5)
+    retrieval_parser.add_argument("--chunk-token-budget", type=int, default=256)
+    retrieval_parser.add_argument("--chunk-overlap-words", type=int, default=24)
+    retrieval_parser.add_argument("--output", type=Path, required=True)
+    retrieval_parser.add_argument("--config-output", type=Path, required=True)
 
     args = parser.parse_args(argv)
     if args.command is None:
@@ -114,12 +127,55 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
 
     if args.command == "evaluate":
+        from radbarg.embeddings import EmbeddingError
         from radbarg.evaluation import DatasetValidationError, validate_dataset
 
         try:
             summary = validate_dataset(args.dataset)
             if args.evaluation_command == "validate":
                 print(json.dumps(summary.__dict__, ensure_ascii=False, indent=2))
+                return 0
+            if args.evaluation_command == "retrieve":
+                from radbarg.benchmark import run_retrieval_cases
+                from radbarg.embeddings import E5Encoder
+
+                revision = (
+                    subprocess.run(
+                        ["git", "rev-parse", "HEAD"],
+                        cwd=PROJECT_ROOT,
+                        check=False,
+                        capture_output=True,
+                        text=True,
+                    ).stdout.strip()
+                    or "unknown"
+                )
+                configuration, predictions = run_retrieval_cases(
+                    args.dataset,
+                    E5Encoder.load(),
+                    split=args.split,
+                    top_k=args.top_k,
+                    chunk_token_budget=args.chunk_token_budget,
+                    chunk_overlap_words=args.chunk_overlap_words,
+                    code_revision=revision,
+                )
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                args.config_output.parent.mkdir(parents=True, exist_ok=True)
+                args.output.write_text(
+                    "".join(
+                        json.dumps(item, ensure_ascii=False, separators=(",", ":"))
+                        + "\n"
+                        for item in predictions
+                    ),
+                    encoding="utf-8",
+                )
+                args.config_output.write_text(
+                    json.dumps(configuration, ensure_ascii=False, indent=2) + "\n",
+                    encoding="utf-8",
+                )
+                print(
+                    f"wrote {len(predictions)} retrieval predictions to {args.output} "
+                    f"and run configuration to {args.config_output}"
+                )
                 return 0
             from radbarg.scoring import PredictionValidationError, score_run
 
@@ -150,7 +206,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                 args.output.write_text(rendered, encoding="utf-8")
                 print(f"wrote evaluation report to {args.output}")
             return 0
-        except (DatasetValidationError, PdfError, OSError, ValueError) as exc:
+        except (
+            DatasetValidationError,
+            EmbeddingError,
+            PdfError,
+            OSError,
+            ValueError,
+        ) as exc:
             print(f"evaluation dataset error: {exc}", file=sys.stderr)
             return 1
         print(json.dumps(summary.__dict__, ensure_ascii=False, indent=2))

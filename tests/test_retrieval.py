@@ -31,6 +31,17 @@ class DeduplicatingEmbedder:
         return [(1.0, 0.0), (0.9, 0.1)]
 
 
+class VariableChunkEmbedder:
+    def count_passage_tokens(self, text: str) -> int:
+        return len(text.split()) + 4
+
+    def embed_query(self, text: str) -> Sequence[float]:
+        return (1.0, 0.0)
+
+    def embed_passages(self, texts: Sequence[str]) -> Sequence[Sequence[float]]:
+        return [(1.0, 0.0) for _ in texts]
+
+
 def test_search_ranks_by_cosine_and_keeps_source_metadata() -> None:
     documents = [
         ExtractedDocument("en", "en.pdf", (PageText(1, "English"),), ()),
@@ -62,3 +73,20 @@ def test_search_deduplicates_same_document_id_across_different_names() -> None:
     )
 
     assert [hit.chunk.document_name for hit in hits] == ["original.pdf", "other.pdf"]
+
+
+def test_search_allows_controlled_chunk_size_for_evaluation() -> None:
+    document = ExtractedDocument(
+        "doc", "doc.pdf", (PageText(1, "one two three four five six"),), ()
+    )
+
+    hits = search_documents(
+        [document],
+        "question",
+        VariableChunkEmbedder(),
+        top_k=5,
+        chunk_token_budget=8,
+        chunk_overlap_words=0,
+    )
+
+    assert [hit.chunk.excerpt for hit in hits] == ["one two three four", "five six"]

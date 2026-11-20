@@ -7,9 +7,9 @@ Use this log when a finding needs follow-up, changes an implementation decision,
 ### RB-014 · Cross-language cases had same-language duplicates
 
 - **Milestone:** [M3](milestones/03-evaluation.md)
-- **Type and status:** Evaluation label flaw, correction in progress.
+- **Type and status:** Evaluation label flaw, resolved 2026-11-21.
 - **Observation:** The first M3 comparison corpus paired translated facts in both PDFs. A diagnostic 52-case v2 retrieval run often retrieved a same-language duplicate on the gold page, while the cross-language case label required the opposite-language copy. This confounded the cross-language retrieval slice; v2 results are excluded from reports.
-- **Correction and verification plan:** Version v3 uses language-exclusive comparison facts and cross-language questions whose evidence occurs only in the opposite-language PDF. The dataset validator now checks that a cross-language case's evidence language differs from its question language. Validate all labels and inspect the v3 cross-language baseline before resolving this issue.
+- **Correction and verification:** Version v3 uses language-exclusive comparison facts and cross-language questions whose evidence occurs only in the opposite-language PDF. The validator now enforces that evidence language differs from question language. `radbarg evaluate validate data/m3` passed for all 101 cases; the 52-case v3 baseline was manually inspected and misses were no longer caused by same-language duplicates. Cross-language recall is still low (1/26), with Persian PDF glyph extraction as a separate known limitation tracked in RB-005.
 
 ### RB-013 · Repository-wide Ruff checks include vendored skill
 

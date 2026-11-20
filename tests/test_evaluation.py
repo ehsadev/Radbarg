@@ -13,8 +13,8 @@ DATASET = Path(__file__).resolve().parents[1] / "data" / "m3"
 def test_validate_m3_dataset_reports_slices_and_frozen_split() -> None:
     summary = validate_dataset(DATASET)
 
-    assert summary.corpus_version == "m3-v1"
-    assert summary.cases_version == "m3-v1"
+    assert summary.corpus_version == "m3-v2"
+    assert summary.cases_version == "m3-v2"
     assert summary.documents == 2
     assert summary.cases == 101
     assert summary.evidence_units == 50
@@ -98,5 +98,5 @@ def test_evaluate_score_cli_writes_report_for_complete_run(
 
     report = json.loads(report_file.read_text("utf-8"))
     assert report["case_count"] == 101
-    assert report["dataset_version"] == "m3-v1"
+    assert report["dataset_version"] == "m3-v2"
     assert "wrote evaluation report" in capsys.readouterr().out

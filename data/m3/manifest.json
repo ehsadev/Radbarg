@@ -1,22 +1,22 @@
 {
-  "corpus_version": "m3-v1",
-  "cases_version": "m3-v1",
+  "corpus_version": "m3-v2",
+  "cases_version": "m3-v2",
   "documents": [
     {
-      "document_id": "4f5216d63f83e9fc1fd914b1200fa23d7f4cfa485d551c89547b9b0ad91c0dde",
+      "document_id": "c40f2a810e954a5a9baeb4c0db67c846811a9972ff51baefd00b0de96773ad7d",
       "path": "community-en.pdf",
       "language": "en",
       "source": "Original synthetic English community guide",
       "license": "CC0-1.0",
-      "sha256": "4f5216d63f83e9fc1fd914b1200fa23d7f4cfa485d551c89547b9b0ad91c0dde"
+      "sha256": "c40f2a810e954a5a9baeb4c0db67c846811a9972ff51baefd00b0de96773ad7d"
     },
     {
-      "document_id": "dfb40c7fe8611afa24dabf6e724aaa28d98a15483011c845ceb42ffc35b94e78",
+      "document_id": "012a22a416f98777f3293978442aaefbed369e0648a895e6f0d1de4ee4606df8",
       "path": "community-fa.pdf",
       "language": "fa",
       "source": "Original synthetic Persian community guide",
       "license": "CC0-1.0",
-      "sha256": "dfb40c7fe8611afa24dabf6e724aaa28d98a15483011c845ceb42ffc35b94e78"
+      "sha256": "012a22a416f98777f3293978442aaefbed369e0648a895e6f0d1de4ee4606df8"
     }
   ]
 }

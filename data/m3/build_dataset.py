@@ -6,10 +6,29 @@ from pathlib import Path
 
 import pymupdf
 
-from radbarg.pdf import extract_pdf
-
 ROOT = Path(__file__).resolve().parent
 LICENSE = "CC0-1.0"
+EN_CONTEXT = (
+    "These notes use plain wording in a fictional demonstration guide. A reader "
+    "can scan the heading, fact, and surrounding explanation to locate a detail. "
+    "Similar general terms may appear near different institutions in this guide. "
+    "This repeated background is intentional and does not define an additional "
+    "service, schedule, price, or policy. The collection was assembled to study "
+    "how retrieval handles longer passages and short questions. Every institution "
+    "and policy here is invented. The paragraph is layout context, not evidence "
+    "for a factual answer. The guide has no visitor information beyond the "
+    "separate labeled statement on this page."
+)
+FA_CONTEXT = (
+    "این متن زمینه‌ای بخشی از یک راهنمای نمایشی و ساختگی است. خواننده می‌تواند "
+    "عنوان، واقعیت اصلی و توضیح پیرامون آن را برای یافتن یک نکته مرور کند. "
+    "واژه‌های عمومی مشابه ممکن است نزدیک اطلاعات مکان‌های دیگر هم دیده شوند. "
+    "این زمینهٔ تکرارشونده هیچ خدمت، زمان‌بندی، قیمت یا سیاست دیگری را تعریف "
+    "نمی‌کند. این مجموعه برای بررسی بازیابی در متن‌های بلند و پرسش‌های کوتاه "
+    "ساخته شده است. همهٔ مکان‌ها و قوانین آن خیالی هستند. این بند صرفاً برای "
+    "زمینهٔ صفحه است و مدرک پاسخ factual نیست. راهنما جز جملهٔ جداگانهٔ این صفحه "
+    "اطلاعات واقعی برای بازدیدکنندگان ندارد."
+)
 
 # Each pair describes the same synthetic fact in both languages. Keep each
 # sentence short so every physical page contains several separately labeled
@@ -208,9 +227,11 @@ def write_pdf(path: Path, lang: str, facts: list[str]) -> None:
             heading = (
                 "راهنمای مکان‌های شهری" if lang == "fa" else "Community Places Guide"
             )
+            context = FA_CONTEXT if lang == "fa" else EN_CONTEXT
             html = (
                 f'<div dir="{direction}"><h1 style="text-align:{align}">{heading}</h1>'
                 + f"<p>{facts[page_index]}</p>"
+                + f"<p>{context}</p>"
                 + "</div>"
             )
             spare_height, scale = page.insert_htmlbox(
@@ -245,14 +266,23 @@ def main() -> None:
     fa_pdf = ROOT / "community-fa.pdf"
     write_pdf(en_pdf, "en", [fact[0] for fact in FACTS])
     write_pdf(fa_pdf, "fa", [fact[1] for fact in FACTS])
-    en_excerpts = [
-        " ".join(page.raw_text.splitlines()[1:]).strip()
-        for page in extract_pdf(en_pdf).pages
-    ]
-    fa_excerpts = [
-        " ".join(page.raw_text.splitlines()[1:]).strip()
-        for page in extract_pdf(fa_pdf).pages
-    ]
+
+    def fact_blocks(path: Path) -> list[str]:
+        with pymupdf.open(path) as pdf:
+            excerpts = []
+            for page in pdf:
+                paragraphs = [
+                    block[4].strip()
+                    for block in page.get_text("blocks")
+                    if block[4].strip()
+                ]
+                if len(paragraphs) < 2:
+                    raise RuntimeError("expected a heading and labeled fact block")
+                excerpts.append(paragraphs[1])
+            return excerpts
+
+    en_excerpts = fact_blocks(en_pdf)
+    fa_excerpts = fact_blocks(fa_pdf)
 
     documents = []
     for path, lang, source in (
@@ -271,8 +301,8 @@ def main() -> None:
             }
         )
     manifest = {
-        "corpus_version": "m3-v1",
-        "cases_version": "m3-v1",
+        "corpus_version": "m3-v2",
+        "cases_version": "m3-v2",
         "documents": documents,
     }
     (ROOT / "manifest.json").write_text(

@@ -1,8 +1,10 @@
 # M3 evaluation corpus
 
-Version `m3-v1` contains two original synthetic CC0 PDFs: a 25-page English
+Version `m3-v2` contains two original synthetic CC0 PDFs: a 25-page English
 community guide and a 25-page Persian guide. Each page carries one fact, which
-lets labels identify a stable physical-page evidence unit. The checked-in PDFs,
+lets labels identify a stable physical-page evidence unit. Each fact is followed
+by repeated generic context text, so changing the chunk budget changes whether
+facts share chunks with background. The checked-in PDFs,
 manifest and case file are the frozen benchmark artifacts. The source builder
 can regenerate artifacts and update their content hashes with:
 
@@ -26,5 +28,7 @@ same comparison-only facts; do not tune on it.
 This is a controlled learning benchmark, not a representative sample of real
 PDFs or user questions. Its domain coverage is limited to five synthetic
 community institutions, and Persian evidence labels preserve the application's
-raw extracted fact text (including any font mapping artifacts).
+raw extracted fact text (including any font mapping artifacts). Version 2 adds
+the repeated background used by the controlled chunk-size comparison; it
+replaces v1 for the planned M3 baseline before any measured run is made.
 Use the existing M1 corpus for its distinct observatory and library examples.

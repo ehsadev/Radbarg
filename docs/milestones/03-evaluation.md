@@ -1,6 +1,6 @@
 # M3 · RAG evaluation
 
-**Status:** In progress; steps 03.1–03.3 complete.
+**Status:** Complete; steps 03.1–03.4 complete. Ready for maintainer review.
 **Depends on:** [M2](02-grounded-answers.md). Evidence labeling begins in [M1](01-pdf-retrieval.md).
 
 **Goal:** Produce reproducible retrieval and answer quality results for a bilingual baseline and a controlled comparison.
@@ -39,7 +39,7 @@ Version a redistributable corpus and at least 50 representative labeled cases. R
 - [x] 03.1 Complete and validate the labeled dataset.
 - [x] 03.2 Implement and verify evaluation metrics.
 - [x] 03.3 Run and review the baseline.
-- [ ] 03.4 Run and review one controlled comparison.
+- [x] 03.4 Run and review one controlled comparison.
 
 ## Activity and review
 
@@ -56,3 +56,6 @@ Version a redistributable corpus and at least 50 representative labeled cases. R
 - **2026-11-21 · Comparison corpus revisions.** M3 v1's fact-only pages produced one chunk each at budgets from 32 to 256, so v2 added generic background paragraphs and confirmed 256→50 chunks vs 128→100. A 52-case retrieval run on v2 then exposed a label flaw: comparison facts were duplicated as translations in both PDFs, so same-language matches were incorrectly counted as cross-language misses. That run is preserved locally but will not be used as an M3 result. Versioned to `m3-v3` before the final baseline: comparison facts are now distinct by language and cross-language questions target evidence only in the opposite-language PDF. The validator enforces this contract. See [RB-014](../issues.md#rb-014--cross-language-cases-had-same-language-duplicates).
 - **2026-11-21 · Step 03.3 baseline.** Validated `m3-v3` (101 cases, 50 evidence units; frozen comparison split 52 cases) and ran retrieval only with cached `intfloat/multilingual-e5-small` revision `ccc66d3bcd826f577e26b9a4072cc5fe3a7ad6a3`, top-k 5, chunk budget 256, overlap 24. All 52 predictions completed without retrieval errors; generation/provider calls were not run. Evidence recall@5 was 27/52 (51.9%): English questions 14/26 (53.8%), Persian questions 13/26 (50.0%), direct lookup 26/26 (100%), cross-language 1/26 (3.8%). Median/p95 retrieval latency was 2031/2824 ms on this Windows 11, Python 3.13.16 run. Failure inspection found the misses concentrated in cross-language retrieval, with Persian extracted excerpts containing visibly corrupted glyphs; this is consistent with the known PDF text mapping limitation RB-005 and makes the score unsuitable as a broad multilingual-quality claim. Raw predictions, configuration and scorer output are committed under `reports/m3-v3/`.
 - Check: `uv run --locked --offline radbarg evaluate validate data/m3` passed; scoped Ruff/format, mypy, and all 42 offline tests passed. `uv run --locked --offline radbarg evaluate score data/m3 reports/m3-v3/baseline.jsonl --split comparison --output reports/m3-v3/baseline-report.json` accounted for all 52 cases. RB-014 label correction was confirmed by validator and representative baseline inspection; the issue is resolved in the dataset contract, while cross-language retrieval quality remains a known limitation for comparison in step 03.4.
+- **2026-11-21 · Step 03.4 controlled chunk comparison.** Re-ran the same frozen 52-case `m3-v3` comparison split and E5 revision with `top_k=5` and overlap 24 unchanged; changed only `chunk_token_budget` from 256 to 128. Both configurations completed all 52 cases with zero retrieval errors. Evidence recall@5 remained 27/52 (51.9%); English stayed 14/26 (53.8%), Persian 13/26 (50.0%), direct lookup 26/26 (100%), and cross-language 1/26 (3.8%). Median latency increased from 2031 ms to 2657 ms (+626 ms, +30.8%); p95 changed from 2824 ms to 2977 ms (+153 ms, +5.4%). This controlled comparison shows no retrieval gain from reducing chunk size for this corpus and increased local latency. It does not address the separate Persian glyph extraction problem (RB-005), and results are limited to synthetic documents and this machine/model configuration.
+- Verification: both run configs contain identical dataset hashes, case count 52, Python/platform and embedding revision; `top_k=5` and overlap 24 match, and only chunk budget differs (256 vs 128). Both reports account for all 52 predictions. Retrieval only; no model-provider calls. Scoped Ruff/format, mypy and all 42 offline tests passed before this comparison; dataset validation passed.
+- **Next:** M3 is complete and ready for maintainer review. Per workflow, pause before starting M4; M2 also remains ready for maintainer review.

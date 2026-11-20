@@ -25,6 +25,6 @@ same comparison-only facts; do not tune on it.
 
 This is a controlled learning benchmark, not a representative sample of real
 PDFs or user questions. Its domain coverage is limited to five synthetic
-community institutions, and the Persian PDF preserves the application's raw
-extraction output as evidence excerpts (including any font mapping artifacts).
+community institutions, and Persian evidence labels preserve the application's
+raw extracted fact text (including any font mapping artifacts).
 Use the existing M1 corpus for its distinct observatory and library examples.

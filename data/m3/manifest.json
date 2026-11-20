@@ -3,20 +3,20 @@
   "cases_version": "m3-v1",
   "documents": [
     {
-      "document_id": "8e48fb4dc87d9806a67469a6c10359fcd3d88dcf14f98b1224fb314c41ba477a",
+      "document_id": "4f5216d63f83e9fc1fd914b1200fa23d7f4cfa485d551c89547b9b0ad91c0dde",
       "path": "community-en.pdf",
       "language": "en",
       "source": "Original synthetic English community guide",
       "license": "CC0-1.0",
-      "sha256": "8e48fb4dc87d9806a67469a6c10359fcd3d88dcf14f98b1224fb314c41ba477a"
+      "sha256": "4f5216d63f83e9fc1fd914b1200fa23d7f4cfa485d551c89547b9b0ad91c0dde"
     },
     {
-      "document_id": "db7df9fbcb4347f223e1f4298b529f5d1c20d5e38ec305400af7506e211efb50",
+      "document_id": "dfb40c7fe8611afa24dabf6e724aaa28d98a15483011c845ceb42ffc35b94e78",
       "path": "community-fa.pdf",
       "language": "fa",
       "source": "Original synthetic Persian community guide",
       "license": "CC0-1.0",
-      "sha256": "db7df9fbcb4347f223e1f4298b529f5d1c20d5e38ec305400af7506e211efb50"
+      "sha256": "dfb40c7fe8611afa24dabf6e724aaa28d98a15483011c845ceb42ffc35b94e78"
     }
   ]
 }

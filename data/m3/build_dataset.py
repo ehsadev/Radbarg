@@ -245,8 +245,14 @@ def main() -> None:
     fa_pdf = ROOT / "community-fa.pdf"
     write_pdf(en_pdf, "en", [fact[0] for fact in FACTS])
     write_pdf(fa_pdf, "fa", [fact[1] for fact in FACTS])
-    en_excerpts = [page.raw_text.strip() for page in extract_pdf(en_pdf).pages]
-    fa_excerpts = [page.raw_text.strip() for page in extract_pdf(fa_pdf).pages]
+    en_excerpts = [
+        " ".join(page.raw_text.splitlines()[1:]).strip()
+        for page in extract_pdf(en_pdf).pages
+    ]
+    fa_excerpts = [
+        " ".join(page.raw_text.splitlines()[1:]).strip()
+        for page in extract_pdf(fa_pdf).pages
+    ]
 
     documents = []
     for path, lang, source in (

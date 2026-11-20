@@ -1,0 +1,158 @@
+"""Command-line entry point for Radbarg."""
+
+import argparse
+import os
+import sys
+from collections.abc import Sequence
+from importlib.metadata import version
+from pathlib import Path
+from typing import TextIO
+
+from dotenv import load_dotenv
+
+from radbarg.answers import AnswerProvider
+from radbarg.pdf import ExtractedDocument, PdfError, extract_pdf
+from radbarg.retrieval import Embedder, search_documents
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _report_skipped_pages(document: ExtractedDocument) -> None:
+    for page in document.skipped_pages:
+        reason = "may need OCR" if page.reason == "ocr_required" else "no text"
+        print(
+            f"{document.document_name}, page {page.page_number}: skipped ({reason})",
+            file=sys.stderr,
+        )
+
+
+def _configure_utf8(stream: TextIO) -> None:
+    if hasattr(stream, "reconfigure"):
+        stream.reconfigure(encoding="utf-8", errors="backslashreplace")
+
+
+def _show_pages(document: ExtractedDocument) -> None:
+    print(f"{document.document_name} ({document.document_id})")
+    for page in document.pages:
+        print(f"--- Page {page.page_number} ---")
+        print(page.raw_text, end="" if page.raw_text.endswith("\n") else "\n")
+
+
+def _search(documents: Sequence[ExtractedDocument], query: str, top_k: int) -> int:
+    from radbarg.embeddings import E5Encoder, EmbeddingError
+
+    try:
+        hits = search_documents(documents, query, E5Encoder.load(), top_k=top_k)
+    except (EmbeddingError, ValueError) as exc:
+        print(f"search: {exc}", file=sys.stderr)
+        return 1
+
+    for rank, hit in enumerate(hits, start=1):
+        chunk = hit.chunk
+        print(
+            f"{rank}. {chunk.document_name} | page {chunk.page_number} | {hit.score:.4f}"
+        )
+        print(chunk.excerpt)
+        print()
+    return 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    # Load project configuration before initializing the local model or provider.
+    load_dotenv(PROJECT_ROOT / ".env")
+    if os.environ.get("HF_HUB_CACHE") == "data/local/huggingface/hub":
+        os.environ["HF_HUB_CACHE"] = str(
+            PROJECT_ROOT / "data" / "local" / "huggingface" / "hub"
+        )
+    # CLI text is UTF-8 even when Windows redirects streams using its legacy
+    # console code page (for example, when called from a subprocess).
+    _configure_utf8(sys.stdout)
+    _configure_utf8(sys.stderr)
+    parser = argparse.ArgumentParser(
+        prog="radbarg",
+        description="Persian and English PDF question answering with page citations.",
+    )
+    parser.add_argument(
+        "--version", action="version", version=f"%(prog)s {version('radbarg')}"
+    )
+    subparsers = parser.add_subparsers(dest="command")
+    extract_parser = subparsers.add_parser("extract", help="Show raw text by PDF page.")
+    extract_parser.add_argument("pdf", type=Path, nargs=1)
+    search_parser = subparsers.add_parser(
+        "search", help="Rank passages from local PDFs."
+    )
+    search_parser.add_argument("pdf", type=Path, nargs="+")
+    search_parser.add_argument("--query", required=True)
+    search_parser.add_argument("--top-k", type=int, default=5)
+    search_parser.add_argument(
+        "--answer",
+        action="store_true",
+        help="Generate a cited answer using a configured model provider.",
+    )
+
+    args = parser.parse_args(argv)
+    if args.command is None:
+        parser.print_help()
+        return 0
+
+    if args.command == "search" and (args.top_k < 1 or not args.query.strip()):
+        search_parser.error("--query must contain text and --top-k must be positive")
+
+    try:
+        documents = [extract_pdf(path) for path in args.pdf]
+    except PdfError as exc:
+        print(f"{exc.kind}: {exc}", file=sys.stderr)
+        return 1
+
+    for document in documents:
+        _report_skipped_pages(document)
+    if args.command == "search":
+        if args.answer:
+            return _answer(documents, args.query, args.top_k)
+        return _search(documents, args.query, args.top_k)
+
+    _show_pages(documents[0])
+    return 0
+
+
+def _answer(
+    documents: Sequence[ExtractedDocument],
+    query: str,
+    top_k: int,
+    *,
+    provider: AnswerProvider | None = None,
+    encoder: Embedder | None = None,
+) -> int:
+    from radbarg.answers import (
+        AnsweredAnswer,
+        InsufficientEvidence,
+        OpenAICompatibleProvider,
+        ProviderError,
+        answer_question,
+    )
+    from radbarg.embeddings import E5Encoder
+
+    try:
+        active_encoder = encoder or E5Encoder.load()
+        hits = search_documents(documents, query, active_encoder, top_k=top_k)
+        active_provider = provider or OpenAICompatibleProvider.from_environment()
+        result = answer_question(
+            query,
+            hits,
+            active_provider,
+            max_tokens=int(os.environ.get("RADBARG_LLM_CONTEXT_BUDGET", "4096")),
+            reserved_output_tokens=int(
+                os.environ.get("RADBARG_LLM_MAX_OUTPUT_TOKENS", "512")
+            ),
+        )
+    except (ProviderError, ValueError, OSError) as exc:
+        print(f"answer error: {exc}", file=sys.stderr)
+        return 1
+    if isinstance(result, InsufficientEvidence):
+        print("Insufficient evidence to answer from the retrieved passages.")
+        return 0
+    assert isinstance(result, AnsweredAnswer)
+    print(result.answer)
+    for source in result.citations:
+        print(f"[{source.document_name}, page {source.page_number}] {source.excerpt}")
+    return 0

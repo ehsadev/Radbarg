@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from radbarg.cli import main
 from radbarg.evaluation import DatasetValidationError, validate_dataset
 
 DATASET = Path(__file__).resolve().parents[1] / "data" / "m3"
@@ -54,3 +55,48 @@ def test_validate_dataset_rejects_hash_mismatch(tmp_path: Path) -> None:
 
     with pytest.raises(DatasetValidationError, match="SHA-256/document_id mismatch"):
         validate_dataset(copy)
+
+
+def test_evaluate_score_cli_writes_report_for_complete_run(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    cases = [
+        json.loads(line)
+        for line in (DATASET / "cases.jsonl").read_text("utf-8").splitlines()
+    ]
+    predictions = [
+        {
+            "case_id": case["id"],
+            "observed_behavior": case["expected_behavior"],
+            "answer": "synthetic answer"
+            if case["expected_behavior"] == "answer"
+            else "",
+            "hits": [],
+            "citations": [],
+        }
+        for case in cases
+    ]
+    prediction_file = tmp_path / "predictions.jsonl"
+    prediction_file.write_text(
+        "".join(json.dumps(item) + "\n" for item in predictions), encoding="utf-8"
+    )
+    report_file = tmp_path / "report.json"
+
+    assert (
+        main(
+            [
+                "evaluate",
+                "score",
+                str(DATASET),
+                str(prediction_file),
+                "--output",
+                str(report_file),
+            ]
+        )
+        == 0
+    )
+
+    report = json.loads(report_file.read_text("utf-8"))
+    assert report["case_count"] == 101
+    assert report["dataset_version"] == "m3-v1"
+    assert "wrote evaluation report" in capsys.readouterr().out

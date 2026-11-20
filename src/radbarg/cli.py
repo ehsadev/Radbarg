@@ -100,6 +100,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         "validate", help="Validate dataset schema, hashes, pages and evidence."
     )
     validate_parser.add_argument("dataset", type=Path)
+    score_parser = evaluation_commands.add_parser(
+        "score", help="Score a complete JSONL prediction file against a dataset."
+    )
+    score_parser.add_argument("dataset", type=Path)
+    score_parser.add_argument("predictions", type=Path)
+    score_parser.add_argument("--top-k", type=int, default=5)
+    score_parser.add_argument("--output", type=Path)
 
     args = parser.parse_args(argv)
     if args.command is None:
@@ -111,7 +118,39 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         try:
             summary = validate_dataset(args.dataset)
-        except (DatasetValidationError, PdfError, OSError) as exc:
+            if args.evaluation_command == "validate":
+                print(json.dumps(summary.__dict__, ensure_ascii=False, indent=2))
+                return 0
+            from radbarg.scoring import PredictionValidationError, score_run
+
+            if args.top_k < 1:
+                raise ValueError("--top-k must be positive")
+            cases = [
+                json.loads(line)
+                for line in (args.dataset / "cases.jsonl")
+                .read_text("utf-8")
+                .splitlines()
+            ]
+            prediction_lines = args.predictions.read_text("utf-8").splitlines()
+            predictions = [json.loads(line) for line in prediction_lines]
+            if any(not isinstance(item, dict) for item in predictions):
+                raise PredictionValidationError(
+                    "every prediction line must contain a JSON object"
+                )
+            report = score_run(
+                cases,
+                predictions,
+                top_k=args.top_k,
+                dataset_version=summary.cases_version,
+            )
+            rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+            if args.output is None:
+                print(rendered, end="")
+            else:
+                args.output.write_text(rendered, encoding="utf-8")
+                print(f"wrote evaluation report to {args.output}")
+            return 0
+        except (DatasetValidationError, PdfError, OSError, ValueError) as exc:
             print(f"evaluation dataset error: {exc}", file=sys.stderr)
             return 1
         print(json.dumps(summary.__dict__, ensure_ascii=False, indent=2))

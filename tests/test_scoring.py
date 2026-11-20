@@ -195,3 +195,15 @@ def test_score_run_separates_retrieval_failures_from_provider_errors() -> None:
     assert metrics["provider_error_rate"]["value"] is None
     assert metrics["retrieval_error_rate"]["value"] == 1
     assert metrics["infrastructure_error_rate"]["value"] == 1
+
+
+def test_score_run_can_filter_a_frozen_split_from_full_predictions() -> None:
+    report = score_run(
+        fixture_cases(),
+        fixture_predictions(),
+        split="comparison",
+    )
+
+    assert report["selected_split"] == "comparison"
+    assert report["case_count"] == 1
+    assert report["cases"][0]["case_id"] == "clarification"

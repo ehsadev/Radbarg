@@ -107,6 +107,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     score_parser.add_argument("dataset", type=Path)
     score_parser.add_argument("predictions", type=Path)
     score_parser.add_argument("--top-k", type=int, default=5)
+    score_parser.add_argument(
+        "--split", choices=("all", "development", "comparison"), default="all"
+    )
     score_parser.add_argument("--output", type=Path)
     retrieval_parser = evaluation_commands.add_parser(
         "retrieve", help="Run local retrieval for a dataset split (no LLM calls)."
@@ -198,6 +201,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 predictions,
                 top_k=args.top_k,
                 dataset_version=summary.cases_version,
+                split=None if args.split == "all" else args.split,
             )
             rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
             if args.output is None:

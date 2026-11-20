@@ -45,7 +45,8 @@ The first run also needs the local E5 model artifacts described above.
 
 ```sh
 uv run --locked radbarg evaluate validate data/m3
-uv run --locked radbarg evaluate retrieve data/m3 --split comparison --output reports/m3-v2/baseline.jsonl --config-output reports/m3-v2/baseline-config.json
+uv run --locked radbarg evaluate retrieve data/m3 --split comparison --output reports/m3-v3/baseline.jsonl --config-output reports/m3-v3/baseline-config.json
+uv run --locked radbarg evaluate score data/m3 reports/m3-v3/baseline.jsonl --split comparison --output reports/m3-v3/baseline-report.json
 uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked mypy

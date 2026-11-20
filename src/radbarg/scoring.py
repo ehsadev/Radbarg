@@ -20,12 +20,19 @@ def score_run(
     *,
     top_k: int = 5,
     dataset_version: str | None = None,
+    split: str | None = None,
 ) -> dict[str, Any]:
     """Score a complete run, retaining per-case results and explicit denominators."""
     if top_k < 1:
         raise ValueError("top_k must be positive")
+    if split not in {None, "development", "comparison"}:
+        raise ValueError("split must be development, comparison or None")
+    all_case_ids = {_required_text(case, "id", "case") for case in cases}
+    selected_cases = [
+        case for case in cases if split is None or case.get("split") == split
+    ]
     case_by_id: dict[str, Mapping[str, Any]] = {}
-    for case in cases:
+    for case in selected_cases:
         case_id = _required_text(case, "id", "case")
         if case_id in case_by_id:
             raise PredictionValidationError(f"duplicate case id in dataset: {case_id}")
@@ -35,10 +42,12 @@ def score_run(
         case_id = _required_text(prediction, "case_id", "prediction")
         if case_id in prediction_by_id:
             raise PredictionValidationError(f"duplicate prediction for case: {case_id}")
-        if case_id not in case_by_id:
+        if case_id not in all_case_ids:
             raise PredictionValidationError(
                 f"prediction references unknown case: {case_id}"
             )
+        if case_id not in case_by_id:
+            continue
         prediction_by_id[case_id] = prediction
     missing = sorted(case_by_id.keys() - prediction_by_id.keys())
     if missing:
@@ -80,6 +89,7 @@ def score_run(
     }
     return {
         "dataset_version": dataset_version,
+        "selected_split": split or "all",
         "case_count": len(case_by_id),
         "prediction_count": len(prediction_by_id),
         "top_k": top_k,

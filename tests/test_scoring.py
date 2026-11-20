@@ -177,3 +177,21 @@ def test_score_run_marks_answer_metrics_not_applicable_for_retrieval_only() -> N
     }
     assert metrics["provider_error_rate"]["value"] is None
     assert metrics["unsupported_answer_rate"]["value"] is None
+
+
+def test_score_run_separates_retrieval_failures_from_provider_errors() -> None:
+    cases = fixture_cases()[:1]
+    predictions = [
+        {
+            "case_id": "multi-evidence",
+            "observed_behavior": "error",
+            "error_stage": "retrieval",
+            "hits": [],
+        }
+    ]
+
+    metrics = score_run(cases, predictions)["metrics"]["overall"]["all"]
+
+    assert metrics["provider_error_rate"]["value"] is None
+    assert metrics["retrieval_error_rate"]["value"] == 1
+    assert metrics["infrastructure_error_rate"]["value"] == 1

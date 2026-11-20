@@ -98,6 +98,17 @@ def _score_case(
             f"prediction {case_id}.observed_behavior must be one of "
             f"{', '.join(sorted(OBSERVED_BEHAVIORS))}"
         )
+    error_stage = prediction.get("error_stage")
+    if behavior == "error":
+        error_stage = error_stage or "provider"
+        if error_stage not in {"retrieval", "provider", "evaluation"}:
+            raise PredictionValidationError(
+                f"prediction {case_id}.error_stage is invalid"
+            )
+    elif error_stage is not None:
+        raise PredictionValidationError(
+            f"prediction {case_id}.error_stage requires error behavior"
+        )
     hits = _array_of_objects(prediction.get("hits", []), f"prediction {case_id}.hits")
     citations = _array_of_objects(
         prediction.get("citations", []), f"prediction {case_id}.citations"
@@ -211,6 +222,7 @@ def _score_case(
         "case_id": case_id,
         "expected_behavior": expected,
         "observed_behavior": behavior,
+        "error_stage": error_stage,
         "behavior_correct": None if behavior == "not_run" else behavior == expected,
         "evidence_recall_at_k": recall,
         "evidence_covered_at_k": coverage if required else None,
@@ -240,7 +252,11 @@ def _aggregate(results: Sequence[Mapping[str, Any]], *, top_k: int) -> dict[str,
         if row["observed_behavior"] not in {"error", "not_run"}
     ]
     behavior_results = [row for row in results if row["behavior_correct"] is not None]
-    model_attempted = [row for row in results if row["observed_behavior"] != "not_run"]
+    provider_attempted = [
+        row
+        for row in results
+        if row["observed_behavior"] != "not_run" and row["error_stage"] != "retrieval"
+    ]
     judged = [row for row in results if row["correctness"] is not None]
     citation_judged = sum(row["citation_judgments"] for row in results)
     citation_supported = sum(row["supported_citation_pairs"] for row in results)
@@ -271,8 +287,22 @@ def _aggregate(results: Sequence[Mapping[str, Any]], *, top_k: int) -> dict[str,
             len(usable_abstain),
         ),
         "provider_error_rate": _ratio(
-            sum(row["observed_behavior"] == "error" for row in model_attempted),
-            len(model_attempted),
+            sum(
+                row["observed_behavior"] == "error" and row["error_stage"] == "provider"
+                for row in provider_attempted
+            ),
+            len(provider_attempted),
+        ),
+        "retrieval_error_rate": _ratio(
+            sum(
+                row["observed_behavior"] == "error"
+                and row["error_stage"] == "retrieval"
+                for row in results
+            ),
+            len(results),
+        ),
+        "infrastructure_error_rate": _ratio(
+            sum(row["observed_behavior"] == "error" for row in results), len(results)
         ),
         "answer_correctness": _ratio(
             sum(row["correctness"] is True for row in judged), len(judged)

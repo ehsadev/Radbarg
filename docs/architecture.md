@@ -175,8 +175,10 @@ local factory still resolves its configured startup owner. The identity domains
 bind email-link proofs to the initiating account and bind OIDC state to the
 initiating browser. The OIDC code exchange uses a persisted PKCE verifier and
 checks the returned nonce. PostgreSQL stores token digests and uses conditional
-updates for single-use challenges. Browser cookie and CSRF wiring, Google token
-validation, mail delivery and public sign-in are pending.
+updates for single-use challenges. The opt-in account entry point attaches
+browser email and Google routes, checks the configured Origin for cookie-based
+mutations, and resolves ownership from the persisted session. SMTP and Google
+are configurable adapters. Local acceptance uses controlled substitutes.
 
 ### OCR ingestion
 
@@ -191,7 +193,7 @@ validation, mail delivery and public sign-in are pending.
 - Treat a payment provider as an adapter. Verify webhook signatures, record provider event IDs uniquely, and make event processing idempotent. Never grant paid access from a browser redirect alone.
 - Represent gifted access with an auditable grant carrying issuer, recipient, reason, start time, expiry and revocation state. Keep a separate, time-bounded test entitlement that can be granted and revoked by an authorized administrator.
 - Define renewal, cancellation, expiry, failed payment, refund and overlapping grant precedence before integrating live payment collection.
-- Current domain precedence is active subscription, then gift, then test grant. All time windows are half-open. Quota limits and usage are supplied by the caller. The billing service requires a trusted event verifier and a transaction that reserves event IDs and serializes changes to each subscription. Quota enforcement and payment adapters still require persistent wiring.
+- Current precedence is active subscription, then gift, then test grant. Access is loaded from PostgreSQL. Usage reservations use a UTC monthly window and a unique operation ID per account and quota. A transaction serializes concurrent reservations, and the worker reuses the persisted ingestion job ID across retries. Hosted answers reserve an answer before invoking the provider. Billing reserves event IDs and serializes changes to each subscription; a signed test adapter exercises the HTTP route locally.
 - An active subscription grants access to the Radbarg-hosted model catalog without a user API key. A user-provided compatible endpoint is configured with the user's base URL, model ID and secret API key. Apply account-level storage and model configuration boundaries, and enforce hosted-model usage against the subscription entitlement.
 
 ### Administration and audit
@@ -199,6 +201,7 @@ validation, mail delivery and public sign-in are pending.
 - Use explicit permission checks for administrative actions and a separate role or permission mapping. No account may grant itself admin privileges.
 - Record security-relevant changes to users, roles, entitlements, document status and administrative grants in an append-only audit record with actor, target, action, timestamp and safe metadata.
 - Start with narrowly scoped administration operations for account lookup, access grants and support status. Avoid exposing document contents or provider secrets by default.
+- PostgreSQL persists admin-generated grants and typed audit records in a shared transaction. An audit trigger rejects updates and deletes. The local account API can mount admin routes using configured administrator account IDs.
 
 ## Decisions to revisit with evidence
 

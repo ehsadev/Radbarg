@@ -8,7 +8,7 @@ Use this log when a finding needs follow-up, changes an implementation decision,
 
 - **Milestone:** [M6](milestones/06-accounts-ocr-subscriptions.md)
 - **Type and status:** Product and quality validation, open.
-- **Observation:** Tesseract 5.3.0 matched three of three English and one of three Persian evidence excerpts on four synthetic rasterized pages. On Persian page 1 it omitted a line and misread a Latin name. Page numbers and provenance were preserved. No representative scan corpus, mail provider, payment provider, currency or quota values are configured.
+- **Observation:** Tesseract 5.3.0 matched three of three English and one of three Persian evidence excerpts in both clean and JPEG-degraded synthetic profiles. Page numbers and provenance were preserved. No representative scan corpus or production mail, payment, currency and quota configuration has been selected.
 - **Next action:** Evaluate OCR on labeled representative scans. Configure and verify browser sign-in, mail delivery and billing adapters before enabling multi-user or paid access.
 
 ### RB-018 · Alembic revision identifier length

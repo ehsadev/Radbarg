@@ -68,6 +68,27 @@ Set `RADBARG_LLM_API_KEY` to
 enable generated answers. The first API or worker request downloads the pinned
 E5 files unless they are already cached in the persistent model volume.
 
+For account-flow testing, apply the latest migrations and set `RADBARG_API_MODE`
+to `accounts`. Configure `RADBARG_PUBLIC_ORIGIN` as the exact HTTPS origin,
+`RADBARG_GOOGLE_CLIENT_ID`, `RADBARG_GOOGLE_CLIENT_SECRET`, and the SMTP settings
+`RADBARG_SMTP_HOST`, `RADBARG_SMTP_PORT` (default 465), `RADBARG_SMTP_FROM`,
+`RADBARG_SMTP_USERNAME`, and `RADBARG_SMTP_PASSWORD` in the API process environment.
+Register `<public origin>/auth/google/callback` as the Google redirect URI.
+Serve the API behind HTTPS and keep authentication query strings out of proxy
+access logs. Account-mode generation and public release requirements are tracked
+in the [M6 delivery plan](docs/milestones/06-delivery-plan.md). Start at `/auth`
+in account mode. For credential-free local verification, use the disposable
+PostgreSQL test setup in the plan.
+
+Optional account-mode settings include `RADBARG_ADMIN_ACCOUNT_IDS` (comma-separated
+UUIDs), `RADBARG_PROVIDER_ALLOWED_ORIGINS` and `RADBARG_PROVIDER_FERNET_KEYS`
+(comma-separated HTTPS origins and Fernet keys), and the server-owned hosted model
+configuration `RADBARG_HOSTED_MODEL_ID`, `RADBARG_HOSTED_ENDPOINT`,
+`RADBARG_HOSTED_UPSTREAM_MODEL` and `RADBARG_HOSTED_API_KEY`. To apply page quotas,
+use `RADBARG_API_MODE=accounts` in the worker as well. Local plan fixtures use
+`file_bytes`, `pages` and `answers` limits. Saved personal settings have no
+outbound transport configured in the server.
+
 For a local Python setup, apply the schema and start the API and worker in
 separate terminals after PostgreSQL and Qdrant are available:
 

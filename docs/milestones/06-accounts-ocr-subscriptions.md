@@ -1,6 +1,8 @@
 # M6 · Accounts, OCR and subscriptions
 
-**Status:** In progress.
+**Status:** Local acceptance verified with controlled external services. Public deployment remains pending.
+
+**Delivery plan:** [Workstream assignments, contracts and acceptance checks](06-delivery-plan.md).
 
 **Depends on:** [M4](04-api-persistence.md) for persistent ownership and ingestion.
 
@@ -40,14 +42,20 @@ M2 already passed the public CLI smoke check with a controlled provider. Its nex
 
 ## Acceptance checklist
 
-- [ ] 06.1 Implement and verify identity and authorization.
-- [ ] 06.2 Implement and evaluate bounded OCR extraction.
-- [ ] 06.3 Integrate OCR with retryable owned-document ingestion.
-- [ ] 06.4 Implement subscription entitlement, gifts and test access.
-- [ ] 06.5 Implement personal provider settings and subscription-gated hosted models.
-- [ ] 06.6 Integrate billing and implement permission-checked administration and audit.
+- [x] 06.1 Verify local browser identity and authorization with controlled providers.
+- [x] 06.2 Execute and record bilingual bounded OCR evaluation on generated fixtures.
+- [x] 06.3 Verify local retryable owned-document OCR, indexing and citations.
+- [x] 06.4 Verify durable subscription, gift and test access with local quota enforcement.
+- [x] 06.5 Verify encrypted per-account settings and hosted/personal routing with controlled providers.
+- [x] 06.6 Verify simulated signed billing delivery, permission-checked administration and durable audit.
 
 ## Activity and review
+
+**2026-11-23 · Local scope and implementation.** Added configured account mode, browser email and Google sign-in and explicit account linking. Added PostgreSQL revisions 0008–0011 for billing, grants and append-only audit, encrypted provider settings and usage reservations. The account API applies file-size and answer limits from active access; account-mode workers reserve page usage by job ID before indexing. The hosted model uses a server-configured route and requires an active subscription. Personal settings decrypt only for an injected provider factory; the server does not make personal outbound requests. The billing router accepts a verifier port, and the integration fixture signs its own event. Local verification uses disposable PostgreSQL, controlled email/OIDC and model transports, and a bounded simulated payment event. See [the local verification matrix and release handoff](06-delivery-plan.md#verification-matrix).
+
+**2026-11-23 · OCR evaluation.** Added an opt-in audit with paired 200-DPI clean and 110-DPI JPEG-recompressed synthetic pages. Tesseract 5.3.0 recovered 3/3 labeled English and 1/3 labeled Persian excerpts in both profiles. The controlled worker retry test retains the original owner and document ID and resolves an OCR citation to physical page 2. Real Persian scan quality remains an open release issue. [RB-017](../issues.md#rb-017--ocr-quality-and-multi-user-product-decisions)
+
+**2026-11-23 · Final local verification.** All 165 tests passed against disposable PostgreSQL 17. The migration chain upgrades from 0007 to 0011, downgrades to 0007 and upgrades again. Locked dependency sync, Ruff lint and format, and strict mypy passed. The test client emitted two deprecation warnings for per-request cookies in a browser-binding test. The M3 validator passed all 101 cases; rescoring both frozen prediction files reproduced the committed scores exactly. Live model quality, payment and authentication provider verification remain outside the agreed local scope.
 
 **2026-11-23 · Account storage and API ownership.** Added the identity service for email challenges, explicit linking and revocable sessions; browser-bound OIDC challenges use state, nonce and PKCE. PostgreSQL migration `0007_account_identity` adds identity, challenge and session storage while retaining existing owner IDs. The account API factory uses persisted bearer sessions for document and conversation ownership. Controlled tests cover missing and expired sessions and cross-account document and conversation access. PostgreSQL 17 tests cover concurrent account creation, durable session revocation, OIDC callback exchange with a controlled adapter and actual cross-account conversation access. The first concurrent test exposed a scalar read of a two-column result. It was corrected and the rerun verified stable creation time and zero orphan candidate accounts. Live Google token exchange, email delivery, browser cookie/CSRF integration and account recovery are pending.
 
@@ -59,4 +67,4 @@ M2 already passed the public CLI smoke check with a controlled provider. Its nex
 
 **2026-11-21 · Scope recorded and OCR slice prototyped.** Added the requested Google and email registration, monthly subscriptions, gifted and test access, user-configured compatible providers, hosted model access and administration to the roadmap. The bounded Persian/English OCR adapter and worker integration are implemented, including native/OCR provenance and image-only PDF handling. Synthetic tests cover mixed and all-scanned pages. A real Tesseract check on a synthetic English scan returned page 1 and OCR provenance but missed text at the line end; representative scan quality and Persian OCR remain unverified, so 06.2 is not accepted yet. No identity/email/payment provider, billing currency, quota values or public deployment assumptions have been selected. M6 still needs identity and authorization first, followed by entitlements, provider settings and admin/payment audit.
 
-**Next unfinished step:** Finish 06.1 by connecting Google OIDC and verified email delivery to browser sessions. Confirm the Google client configuration, mail provider and public base URL before live verification. OCR-quality evaluation can proceed independently when a labeled representative scan set is available.
+**Next unfinished work:** Review M2 and M3 and gather representative Persian scans. Before public release, qualify Google and mail with the configured origin, add sign-in abuse controls and recovery policy, validate storage limits and personal outbound transport, and integrate a selected payment provider with commercial plan and currency rules.

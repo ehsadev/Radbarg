@@ -20,6 +20,9 @@ radbarg = "radbarg.cli:main"
 requires = ["uv_build>=0.13.6,<0.14"]
 build-backend = "uv_build"
 
+[tool.uv.build-backend]
+module-name = ["radbarg", "hosted_models"]
+
 [dependency-groups]
 dev = ["mypy>=1.15", "pytest>=8.4", "ruff>=0.12"]
 

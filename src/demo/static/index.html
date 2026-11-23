@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7ef">
+  <meta name="description" content="فایل PDF را انتخاب کنید و پاسخ را همراه با منبع بخوانید.">
+  <title>رادبرگ | گفتگو با PDF</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400..900&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icon-set" aria-hidden="true">
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M20 15a2 2 0 0 1-2 2H9l-5 4V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2ZM8 8h8m-8 4h5"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-8 8m5 0v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1h5"/></symbol>
+  </svg>
+  <a class="skip" href="#workspace">رفتن به فضای کار</a>
+  <header class="site-header">
+    <div class="frame header-inner">
+      <a class="brand" href="./" aria-label="صفحهٔ اصلی رادبرگ">
+        <img src="logo.svg" alt="" width="46" height="46">
+        <span><strong>رادبرگ</strong><small>Radbarg Lab</small></span>
+      </a>
+    </div>
+  </header>
+  <main class="frame">
+    <div class="intro">
+      <h1>از PDF سؤال بپرسید</h1>
+      <p>یک فایل انتخاب کنید و پاسخ را همراه با منبع بخوانید.</p>
+    </div>
+    <div class="workspace" id="workspace">
+      <section class="card library" aria-labelledby="library-title">
+        <div class="card-head">
+          <h2 id="library-title">انتخاب فایل</h2>
+        </div>
+        <div class="library-body">
+          <div class="drop-zone" id="drop-zone">
+            <button id="choose-file" type="button" class="button outline" disabled><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg> بارگذاری PDF</button>
+            <input id="file" type="file" accept="application/pdf,.pdf" hidden>
+            <button id="sample" type="button" class="button subtle" disabled>امتحان با فایل نمونه</button>
+          </div>
+          <p id="library-status" class="feedback" role="status"></p>
+          <details id="saved-documents" class="saved-documents" hidden>
+            <summary>فایل‌های ذخیره‌شده <span id="library-count" class="selection">۰ فایل</span></summary>
+            <ul id="documents" class="documents"></ul>
+          </details>
+        </div>
+      </section>
+      <section class="card chat" aria-labelledby="chat-title">
+        <div class="card-head">
+          <div class="heading"><span class="head-icon"><svg class="icon" aria-hidden="true"><use href="#i-message"/></svg></span><h2 id="chat-title">سؤال شما</h2></div>
+          <span id="selection" class="selection">فایلی انتخاب نشده</span>
+        </div>
+        <div class="messages" id="messages" role="log" aria-label="پیام‌های گفتگو">
+          <div class="welcome" id="welcome">
+            <p>پس از انتخاب فایل، سؤال خود را بنویسید.</p>
+          </div>
+        </div>
+        <form id="question-form" class="composer">
+          <div class="input-group">
+            <label class="sr-only" for="question">سؤال شما</label>
+            <textarea id="question" rows="2" maxlength="800" dir="auto" placeholder="سؤال خود را دربارهٔ فایل بنویسید…"></textarea>
+            <button id="ask" class="button primary" type="submit" disabled>
+              ارسال <svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>
+            </button>
+          </div>
+          <p id="chat-status" class="feedback" role="status"></p>
+        </form>
+      </section>
+      <details class="card advanced">
+        <summary>تنظیمات و جزئیات فنی</summary>
+        <form id="openrouter-form" class="provider-settings">
+          <label for="openrouter-key">کلید API اوپن‌روتر</label>
+          <div class="input-group">
+            <input id="openrouter-key" type="password" dir="ltr" autocomplete="off" spellcheck="false" maxlength="256" required>
+            <button class="button outline" type="submit">افزودن کلید</button>
+          </div>
+          <p class="feedback">کلید دوم را هم همین‌جا اضافه کنید. کلیدهای این فرم با توقف سرور پاک می‌شوند.</p>
+          <p class="feedback">مدل امبدینگ آنلاین متن فایل را به OpenRouter می‌فرستد. برای فایل محرمانه از مدل محلی استفاده کنید.</p>
+          <p id="openrouter-status" class="feedback" role="status"></p>
+        </form>
+        <div class="settings">
+          <div class="model-setting">
+            <label for="embedding">مدل امبدینگ</label>
+            <select id="embedding" dir="auto" disabled></select>
+          </div>
+          <div class="model-setting">
+            <label for="generation">مدل پاسخ</label>
+            <select id="generation" dir="auto" disabled></select>
+          </div>
+        </div>
+        <h2 class="pipeline-title">مسیر پردازش</h2>
+        <ol id="stages" class="stages"></ol>
+        <p id="pipeline-status" class="sr-only" role="status"></p>
+        <section id="preview" class="preview" aria-labelledby="preview-title" hidden>
+          <h3 id="preview-title">خروجی پردازش</h3>
+          <div class="preview-controls" role="group" aria-label="نوع خروجی">
+            <button id="preview-upload" class="button subtle" type="button" aria-pressed="false" hidden>آخرین بارگذاری</button>
+            <button id="preview-ask" class="button subtle" type="button" aria-pressed="false" hidden>آخرین پرسش</button>
+          </div>
+          <div id="preview-content"></div>
+        </section>
+      </details>
+    </div>
+  </main>
+  <noscript><p class="frame">برای استفاده از پنل، جاوااسکریپت را در مرورگر فعال کنید.</p></noscript>
+  <template id="document-row">
+    <li class="document-row">
+      <label><input type="checkbox"><span><bdi class="document-name"></bdi><span class="document-pages"></span></span></label>
+      <a class="document-open" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+    </li>
+  </template>
+  <template id="stage-row">
+    <li class="stage">
+      <span class="stage-node" aria-hidden="true"></span>
+      <div class="stage-text"><strong></strong><small></small><span class="stage-status sr-only"></span></div>
+      <div class="stage-art" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </li>
+  </template>
+</body>
+</html>

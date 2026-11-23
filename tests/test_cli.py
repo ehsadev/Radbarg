@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from radbarg import cli
-from radbarg.answers import AnswerProvider, GenerationContext
-from radbarg.cli import main
-from radbarg.pdf import ExtractedDocument, PageText
+import cli.main as cli
+from answers.application import AnswerProvider, GenerationContext
+from cli.main import main
+from ingestion.pdf import ExtractedDocument, PageText
 
 CORPUS = Path(__file__).resolve().parents[1] / "data" / "m1"
 
@@ -56,7 +56,7 @@ def test_cli_configures_redirected_streams_as_utf8() -> None:
         [
             sys.executable,
             "-c",
-            "import sys; from radbarg.cli import _configure_utf8; "
+            "import sys; from cli.main import _configure_utf8; "
             "_configure_utf8(sys.stdout); print('رزرو')",
         ],
         capture_output=True,
@@ -72,8 +72,8 @@ def test_cli_configures_redirected_streams_as_utf8() -> None:
 def test_search_redirects_persian_output_in_subprocess() -> None:
     script = """
 from collections.abc import Sequence
-from radbarg import cli
-from radbarg.pdf import PageText, ExtractedDocument
+import cli.main as cli
+from ingestion.pdf import PageText, ExtractedDocument
 
 class Embedder:
     def count_passage_tokens(self, text: str) -> int:
@@ -86,7 +86,7 @@ class Embedder:
 document = ExtractedDocument('id', 'fa.pdf', (PageText(1, 'رزرو'),), ())
 cli.extract_pdf = lambda path: document
 cli._search = lambda documents, query, top_k: (
-    __import__('radbarg.retrieval', fromlist=['search_documents'])
+    __import__('retrieval.service', fromlist=['search_documents'])
     .search_documents(documents, query, Embedder(), top_k=top_k)
         and (print('رزرو') or 0)
 )

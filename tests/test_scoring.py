@@ -1,6 +1,6 @@
 import pytest
 
-from radbarg.scoring import PredictionValidationError, score_run
+from evaluation.scoring import PredictionValidationError, score_run
 
 
 def fixture_cases() -> list[dict[str, object]]:

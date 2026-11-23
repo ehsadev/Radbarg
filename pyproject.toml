@@ -5,23 +5,47 @@ description = "Persian and English PDF question answering with page citations"
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
+    "alembic>=1.20.1",
+    "fastapi>=0.165.0",
     "huggingface-hub>=1",
     "numpy>=2",
     "onnxruntime>=1.20",
+    "psycopg[binary]>=3.3.9",
     "pymupdf>=1.27.2.3,<2",
     "python-dotenv>=1.0,<2",
+    "python-multipart>=0.0.34",
+    "sqlalchemy>=2.1.9",
     "tokenizers>=0.21",
+    "uvicorn>=0.35,<1",
 ]
 
 [project.scripts]
-radbarg = "radbarg.cli:main"
+radbarg = "cli.main:main"
+radbarg-worker = "ingestion.runner:main"
 
 [build-system]
 requires = ["uv_build>=0.13.6,<0.14"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-module-name = ["radbarg", "hosted_models", "identity", "entitlements", "administration", "billing"]
+module-name = [
+    "administration",
+    "answers",
+    "api",
+    "billing",
+    "cli",
+    "conversations",
+    "demo",
+    "documents",
+    "entitlements",
+    "evaluation",
+    "hosted_models",
+    "identity",
+    "ingestion",
+    "ocr",
+    "providers",
+    "retrieval",
+]
 
 [dependency-groups]
 dev = ["mypy>=1.15", "pytest>=8.4", "ruff>=0.12"]

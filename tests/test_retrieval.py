@@ -2,8 +2,8 @@ from collections.abc import Sequence
 
 import pytest
 
-from radbarg.pdf import ExtractedDocument, PageText
-from radbarg.retrieval import search_documents
+from ingestion.pdf import ExtractedDocument, PageText
+from retrieval.service import search_documents
 
 
 class FixtureEmbedder:

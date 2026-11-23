@@ -1,8 +1,8 @@
 import json
 from pathlib import Path
 
-from radbarg.chunks import chunk_document, normalize_for_search
-from radbarg.pdf import ExtractedDocument, PageText, extract_pdf
+from ingestion.chunks import chunk_document, normalize_for_search
+from ingestion.pdf import ExtractedDocument, PageText, extract_pdf
 
 CORPUS = Path(__file__).resolve().parents[1] / "data" / "m1"
 

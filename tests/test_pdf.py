@@ -4,7 +4,7 @@ from pathlib import Path
 import pymupdf
 import pytest
 
-from radbarg.pdf import PdfError, extract_pdf
+from ingestion.pdf import PdfError, extract_pdf
 
 CORPUS = Path(__file__).resolve().parents[1] / "data" / "m1"
 

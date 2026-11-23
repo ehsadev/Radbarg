@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from radbarg.cli import main
-from radbarg.evaluation import DatasetValidationError, validate_dataset
+from cli.main import main
+from evaluation.datasets import DatasetValidationError, validate_dataset
 
 DATASET = Path(__file__).resolve().parents[1] / "data" / "m3"
 

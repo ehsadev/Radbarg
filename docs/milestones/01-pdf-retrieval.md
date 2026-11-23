@@ -123,14 +123,14 @@ reproduction command. The local run record at
   invalid, missing, password-protected, blank, image-only and partially
   extractable files.
 - **2026-11-20 · Normalization and chunking.** Added [page-local
-  chunking](../../src/radbarg/chunks.py) with stable IDs and raw character
+  chunking](../../src/ingestion/chunks.py) with stable IDs and raw character
   offsets. All 10 offline tests passed, including Unicode normalization, source
   offsets, overlap, long words and matching every labeled excerpt to its page
   after normalization. Full-model verification is pending.
 - **2026-11-20 · Retrieval and CLI verified.** Added the local
-  [embedding adapter](../../src/radbarg/embeddings.py),
-  [ranking](../../src/radbarg/retrieval.py) and
-  [CLI commands](../../src/radbarg/cli.py). The controlled-vector test verified
+  [embedding adapter](../../src/ingestion/embeddings.py),
+  [ranking](../../src/retrieval/service.py) and
+  [CLI commands](../../src/cli/main.py). The controlled-vector test verified
   cosine ordering and source metadata. The real-model run verified all five
   answerable cases. Recorded the
   [Persian extraction limitation](../issues.md#rb-005--persian-pdf-font-mappings-and-mixed-script-reading-order)

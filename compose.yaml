@@ -1,0 +1,85 @@
+name: radbarg
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: radbarg
+      POSTGRES_USER: radbarg
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-radbarg-dev}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U radbarg -d radbarg"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  qdrant:
+    image: qdrant/qdrant:v1.14.1
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6333"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - qdrant-data:/qdrant/storage
+
+  migrate:
+    build: .
+    command: ["alembic", "upgrade", "head"]
+    environment: &app-environment
+      RADBARG_DATABASE_URL: postgresql+psycopg://radbarg:${POSTGRES_PASSWORD:-radbarg-dev}@postgres:5432/radbarg
+      RADBARG_LOCAL_OWNER_ID: ${RADBARG_LOCAL_OWNER_ID:-00000000-0000-4000-8000-000000000001}
+      RADBARG_FILE_ROOT: /data/documents
+      RADBARG_QDRANT_URL: http://qdrant:6333
+      RADBARG_QDRANT_COLLECTION: ${RADBARG_QDRANT_COLLECTION:-radbarg_chunks}
+      RADBARG_QDRANT_API_KEY: ${RADBARG_QDRANT_API_KEY:-}
+      RADBARG_OCR_ENABLED: ${RADBARG_OCR_ENABLED:-1}
+      RADBARG_TESSERACT_COMMAND: tesseract
+      RADBARG_OCR_TIMEOUT_SECONDS: ${RADBARG_OCR_TIMEOUT_SECONDS:-20}
+      HF_HUB_CACHE: /models
+      RADBARG_LLM_ENDPOINT: ${RADBARG_LLM_ENDPOINT:-https://api.openai.com/v1/chat/completions}
+      RADBARG_LLM_MODEL: ${RADBARG_LLM_MODEL:-gpt-4o-mini}
+      RADBARG_LLM_API_KEY: ${RADBARG_LLM_API_KEY:-}
+      RADBARG_LLM_TIMEOUT: ${RADBARG_LLM_TIMEOUT:-30}
+      RADBARG_LLM_CONTEXT_BUDGET: ${RADBARG_LLM_CONTEXT_BUDGET:-4096}
+      RADBARG_LLM_MAX_OUTPUT_TOKENS: ${RADBARG_LLM_MAX_OUTPUT_TOKENS:-512}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    build: .
+    environment: *app-environment
+    ports:
+      - "127.0.0.1:${RADBARG_API_PORT:-8000}:8000"
+    volumes:
+      - document-data:/data/documents
+      - model-cache:/models
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      qdrant:
+        condition: service_healthy
+
+  worker:
+    build: .
+    command: ["radbarg-worker"]
+    environment:
+      <<: *app-environment
+      RADBARG_WORKER_POLL_SECONDS: ${RADBARG_WORKER_POLL_SECONDS:-2}
+    volumes:
+      - document-data:/data/documents
+      - model-cache:/models
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      qdrant:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  qdrant-data:
+  document-data:
+  model-cache:

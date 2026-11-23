@@ -1,6 +1,6 @@
 # M4 · API and persistence
 
-**Status:** Planned.  
+**Status:** Complete. Steps 04.1–04.5 implemented and verified, including a live Qdrant comparison.
 **Depends on:** [M3](03-evaluation.md).
 
 **Goal:** Move the local baseline behind a FastAPI document API with durable metadata, ownership and persistent retrieval.
@@ -11,6 +11,23 @@ Use PostgreSQL for ownership and status, Qdrant for a rebuildable search index a
 
 ## Execution order and planned verification
 
+- **OpenRouter demo models:** Add free generation and embedding choices with separate indexes. Accept ordered keys from the environment or loopback UI. Verify retry, bounded responses and citation metadata offline.
+
+- **Portfolio demo usability:** Use the existing PDF-to-answer flow to verify the simplified page. Keep upload, saved documents, the question and source links on the main path. Put model controls and processing previews behind a disclosure. Verify long answers and expanded sources can be read by scrolling the page on desktop and mobile.
+
+- **Local portfolio demo, ahead of 04.1:** Input is a text PDF, a question and supported model IDs. Deliver a loopback browser workspace with persistent local PDFs, model-specific embeddings, and a live ingestion and answer timeline. Show physical PDF pages and validated excerpts. Verify the browser-facing API offline, restart with the same library, and exercise an upload-to-answer run without credentials. PostgreSQL migration remains the next unchecked production-oriented step.
+
+- **04.1 inputs:** the approved local single-user identity, document API and ingestion contract below; M3 retrieval baseline and existing extraction/chunking interfaces.
+- **04.1 expected output:** FastAPI/Pydantic route contracts and authorization dependency; SQLAlchemy models and Alembic initial migration for users, documents and ingestion jobs; tested local owner resolution and migration round trip.
+- **04.1 planned verification:** offline API contract tests; migration upgrade/downgrade on a clean local PostgreSQL service; lint, format, mypy and offline suite. External services are controlled in unit tests.
+
+### Decisions for the first local API release
+
+- One configured `RADBARG_LOCAL_OWNER_ID` resolves to a stable owner row. Requests cannot choose an owner. This is explicitly single-user local development, not production authentication; multi-user exposure requires OIDC/JWT before deployment.
+- `POST /documents` returns 202 with document ID and `queued` status for new documents. `GET /documents` uses bounded cursor pagination and `GET /documents/{id}` returns status, scoped to the configured owner. Duplicate SHA-256 under that owner returns the existing active document and its current status without enqueuing a second job.
+- Upload is streamed to local durable storage with a byte limit. PostgreSQL document/job metadata commits after durable file storage. A worker polls PostgreSQL. Search eligibility begins only after all revision vectors are upserted and the document becomes `ready`. Retries use deterministic vector IDs. Persist only sanitized error codes.
+- Deletion and conversation/citation persistence are excluded from step 04.1; resolve their lifecycle before implementing those tables/routes.
+
 | Step | Input | Expected output | Planned check |
 |---|---|---|---|
 | 04.1 | API consumers, identity decision and relational schema proposal. | Type-checked route contracts, authorization boundary and Alembic migrations. | Apply migrations to a clean PostgreSQL instance and validate request and response contracts. |
@@ -19,12 +36,32 @@ Use PostgreSQL for ownership and status, Qdrant for a rebuildable search index a
 | 04.4 | Query and authorized ready documents. | Qdrant search with server-side ownership and eligibility filters. | Verify results against the local baseline and test that another user's chunks stay out of results. |
 | 04.5 | Document deletion request and a recoverable cleanup failure. | Document immediately excluded from future retrieval and pending cleanup retried. | Test partial failure, repeated deletion and eventual cleanup of stored file and vectors. |
 
-- [ ] 04.1 Establish schema, owner boundary and migrations.
-- [ ] 04.2 Implement and verify upload, list and status.
-- [ ] 04.3 Implement and verify retryable ingestion.
-- [ ] 04.4 Verify owner-scoped persistent retrieval.
-- [ ] 04.5 Verify deletion and cleanup.
+- [x] 04.1 Establish schema, owner boundary and migrations.
+- [x] 04.2 Implement and verify upload, list and status.
+- [x] 04.3 Implement and verify retryable ingestion.
+- [x] 04.4 Verify owner-scoped persistent retrieval.
+- [x] 04.5 Verify deletion and cleanup.
 
 ## Activity and review
 
-Implementation and checks are pending. The first review covers identity, public API contracts and the ingestion job design.
+**2026-11-21 · M4 integration review.** Applied migrations through `0006_index_backoff` on disposable PostgreSQL 17. The first attempt exposed that the 0006 revision identifier exceeded Alembic's 32-character version column; shortened the revision identifier and verified the upgrade. All four PostgreSQL integration cases passed, covering concurrent duplicate registration, worker indexing/readiness, deletion retry/backoff and conversation ownership/citation retention. Rebuilt and started the isolated Compose stack with current sources; migration exited successfully and API, worker, PostgreSQL and Qdrant were running. OpenAPI returned HTTP 200. Uploaded the public Persian sample through `POST /documents`; worker reached `ready`. With the same cached E5 model and query, live Qdrant top two exactly matched the in-memory baseline (chunk IDs, page numbers and scores). A persistent conversation call using a controlled provider returned a validated citation to `fa-observatory.pdf`, physical page 1. Ruff, format, mypy and the full suite also passed (see M5 activity). M4 is complete.
+
+**2026-11-21 · Implemented and verified 04.3–04.5.** Added the framework-free ingestion worker, lease-based PostgreSQL queue, local PDF byte extractor, deterministic revision vector IDs, Qdrant REST upsert and owner/ready-document search filters. Added document deletion that immediately marks a document ineligible and stores a cleanup request; a cleanup worker retries Qdrant and file removal. Added Alembic revisions `0002_ingestion_job_lease` and `0003_document_cleanup`. PostgreSQL integration cases verify concurrent registration, full upload-to-index-to-ready processing and cleanup retry after a simulated file-store failure (3 passed against the disposable PostgreSQL 17 service). Persistent adapter checks cover deterministic point metadata and server-derived owner query inputs. Full suite: **68 passed, 3 skipped** (the skips are opt-in integration tests when no database URL is configured). `ruff check .`, `ruff format --check .` and `mypy` pass. Live Qdrant service/query comparison has not been run because no configured Qdrant service exists; the adapter and query contract have controlled tests. Next: run M4 review and verify a live Qdrant collection before M5 conversation persistence.
+
+**2026-11-21 · Verified 04.2 against PostgreSQL.** Started an isolated PostgreSQL 17 container from the locally cached image, applied migration `0001_document_catalog`, and added an opt-in test at `tests/integration/test_postgres_document_registration.py`. The test synchronizes two requests after digest lookup and verifies one persisted document, one job, the same returned ID, a fresh-session `queued` read and removal of the losing staged file. The integration test passed. The default suite can run offline; this case is skipped unless `RADBARG_TEST_DATABASE_URL` points to a disposable migrated database. Resolved [RB-016](../issues.md#rb-016--postgresql-document-registration-needs-integration-verification). Next is 04.3, the retryable ingestion worker.
+
+**2026-11-21 · Modular package reorganization.** Removed the nested `src/radbarg/` package and moved capabilities into plain top-level packages under the retained `src/` root: `documents`, `ingestion`, `retrieval`, `answers`, `providers`, `evaluation`, `demo`, `api` and `cli`. Each capability keeps its own application service; document HTTP and persistence adapters are grouped under the documents capability. Updated imports, Alembic, the CLI entry point, demo assets, package build configuration and documentation. `uv build --out-dir dist` built the wheel and source archive; archive inspection confirmed all feature packages and demo assets were included without the workspace uv cache. `uv run --locked python -m cli --help`, the installed `radbarg --version`, repository Ruff checks, formatting, mypy and all 59 tests passed. The remaining M4 check is PostgreSQL integration for 04.2, tracked in [RB-016](../issues.md#rb-016--postgresql-document-registration-needs-integration-verification).
+
+**2026-11-21 · Document API architecture and 04.2 implementation.** Applied the feature-oriented modular monolith boundary: FastAPI routes call the framework-free document application service, which depends on catalog and file-store ports; storage adapters return immutable records rather than ORM rows. Made document and ingestion-job creation one PostgreSQL transaction, used the owner/digest unique constraint to arbitrate concurrent duplicate uploads, and remove the losing staged file. Upload now copies bounded chunks to disk, hashes during the copy, atomically installs the file, enforces the byte ceiling and runs blocking service work in a worker thread. Moved the OpenAI-compatible HTTP implementation into `providers`, leaving answer validation and citation resolution in the application core. Added API checks for list behavior, upload size, owner scoping, duplicate handling and staged-file cleanup. `uv run --locked ruff check .`, `uv run --locked ruff format --check .`, `uv run --locked mypy`, and `uv run --locked pytest` passed (59 tests). The first sandboxed pytest attempt stalled while creating the Windows asyncio event loop; rerunning with approved local test access passed. PostgreSQL and Docker were unavailable to this session, so persistence and concurrent insert behavior still need the disposable database check in [RB-016](../issues.md#rb-016--postgresql-document-registration-needs-integration-verification). The next unfinished item remains 04.2 database integration verification.
+
+**2026-11-21 · Verified 04.1.** Added the framework-free owner registry port, FastAPI startup binding and document contracts, PostgreSQL adapter, and initial Alembic revision. Five offline contract cases cover configured ownership, invalid configuration, response serialization and page-size bounds. All 54 offline tests passed with loopback access. Ruff lint and formatting and strict mypy passed for `src`, `tests` and `migrations`. Repository-wide Ruff remains subject to [RB-013](../issues.md#rb-013--repository-wide-ruff-checks-include-vendored-skill). A disposable PostgreSQL 17 database passed upgrade, downgrade and re-upgrade. Alembic reported no schema drift, and repeated owner registration produced one row. The next step is 04.2, which wires the contracts into upload, listing and status and verifies owner-scoped access and durable registration.
+
+**2026-11-21 · OpenRouter models.** Added two NVIDIA embedding models, two Gemma text models and the free text router. Keys can be added from the loopback settings form or supplied by environment. Controlled HTTP substitutes verified 401 fallback for document embeddings, reuse for query embeddings and 429 fallback for chat. Local model contracts and all 49 offline tests passed, along with Ruff and mypy. Real upstream calls remain unverified.
+
+**2026-11-21 · Simplified the browser workspace.** Put PDF selection before the question on a single page. Moved model selectors and processing details behind a closed disclosure and removed nested scroll regions for messages and saved files. Chrome verified an actual sample answer and its page-one source, opening the advanced controls, and scrolling to the source after a synthetic long answer at 375 px with no horizontal overflow. Refreshed the README screenshot. All 48 offline tests passed.
+
+**2026-11-21 · E5 model switch.** A live HTTP run on the finished demo changed from the lexical index to E5 and observed extraction, chunking, embedding, indexing, retrieval and generation for the new index. Both answers cited page 1. The [cache-loading correction](../issues.md#rb-015--browser-demo-e5-missed-the-configured-model-cache) allows settings supplied in `.env` to apply before the Hub client initializes.
+
+**2026-11-21 · Browser portfolio demo.** Implemented [the local workspace](../../README.md#run-the-browser-demo) with PDF upload, SQLite metadata and model-specific indexes, a stage timeline, model selectors and source-page links. The desktop browser displayed a 512-dimensional lexical vector and answered the six-books question with page 1. At a 375 px viewport the workspace used one column with no horizontal overflow. An offline smoke run with the cached pinned E5 model indexed two chunks and returned a 384-dimensional vector and the same source. The Persian sample returned a citation to page 1 in lexical mode. The offline HTTP contract also exercised origin rejection and persistence across service instances. All 48 offline tests passed, along with scoped lint, formatting, strict mypy, JavaScript syntax and wheel packaging. Repository-wide Ruff still reports vendored skill findings under [RB-013](../issues.md#rb-013--repository-wide-ruff-checks-include-vendored-skill). Public deployment, OCR and real remote generation evaluation are outside the verified demo. Step 04.1 is next for the durable service API.
+
+**2026-11-21 · M4 started.** Read the dashboard, milestone, architecture and workflow. The next unchecked step is 04.1. Recorded the single-user identity boundary, upload/list/status contracts, duplicate rule, ingestion commit order, retry behavior and planned offline/database verification above. No implementation checks have run yet.

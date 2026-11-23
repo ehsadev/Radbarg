@@ -33,8 +33,8 @@ Select context within the generation token budget, keep the provider configurabl
 
 ## Verification results · 2026-11-20
 
-- Added [generation/context/provider implementation](../../src/radbarg/answers.py): whole ranked passages are selected under a prompt-token budget, source IDs and original excerpts are preserved, and OpenAI-compatible endpoint/model/key/timeout settings are read from `RADBARG_LLM_ENDPOINT`, `RADBARG_LLM_MODEL`, `RADBARG_LLM_API_KEY`, and `RADBARG_LLM_TIMEOUT`.
-- Added [answer CLI mode](../../src/radbarg/cli.py) using `search --answer`; it displays the answer and resolved filename, one-based page, and excerpt. Provider failures print `answer error` and exit nonzero; abstention is a successful normal result.
+- Added [generation and citation application rules](../../src/answers/application.py): whole ranked passages are selected under a prompt-token budget, source IDs and original excerpts are preserved, and answer output is validated against supplied passages.
+- Added [OpenAI-compatible provider adapter](../../src/providers/openai_compatible.py) for endpoint/model/key/timeout settings and [answer CLI mode](../../src/cli/main.py) using `search --answer`; it displays the answer and resolved filename, one-based page, and excerpt. Provider failures print `answer error` and exit nonzero; abstention is a successful normal result.
 - Added offline tests for budget limits and source ID preservation, a correct answer, a multi-document answer, unanswerable abstention, invalid citation IDs, timeout distinction, and CLI citation display.
 - Commands run on Windows with Python 3.13.16 and workspace-local uv cache: `uv run --locked --offline ruff check .` (passed), `ruff format --check .` (passed), `mypy` (passed: 13 source files), `pytest` (passed: 24 tests).
 - The model provider was exercised using fake providers only. No credentialed/live provider call was made; endpoint interoperability and real generation quality remain pending. Claim-level citation support has not been judged; mechanical citation resolution is covered.

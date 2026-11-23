@@ -3,7 +3,7 @@ from collections.abc import Sequence
 
 import pytest
 
-from radbarg.answers import (
+from answers.application import (
     AnsweredAnswer,
     AnswerProvider,
     GenerationContext,
@@ -13,8 +13,8 @@ from radbarg.answers import (
     answer_question,
     select_context,
 )
-from radbarg.pdf import ExtractedDocument, PageText
-from radbarg.retrieval import SearchHit, search_documents
+from ingestion.pdf import ExtractedDocument, PageText
+from retrieval.service import SearchHit, search_documents
 
 
 class FixtureEmbedder:

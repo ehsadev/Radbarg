@@ -4,6 +4,20 @@ Use this log when a finding needs follow-up, changes an implementation decision,
 
 ## Open
 
+### RB-017 · OCR quality and multi-user product decisions
+
+- **Milestone:** [M6](milestones/06-accounts-ocr-subscriptions.md)
+- **Type and status:** Product and quality validation, open.
+- **Observation:** The bounded OCR worker accepts English and Persian and keeps page provenance. A live Tesseract check on a synthetic English scan returned the correct page and most expected text but missed the end of a line. No representative Persian/English scan corpus, sign-in/email provider, payment provider/currency or quota values are configured.
+- **Next action:** Evaluate OCR on labeled representative scans; then settle identity, mail, billing and quota decisions before enabling multi-user or paid access. No live authentication or payment integration is claimed.
+
+### RB-018 · Alembic revision identifier length
+
+- **Milestone:** [M4](milestones/04-api-persistence.md)
+- **Type and status:** Migration defect, resolved 2026-11-21.
+- **Observation:** The first PostgreSQL upgrade to migration 0006 failed because its revision identifier exceeded Alembic's 32-character version column. This left `ready_index_revision` unapplied and caused integration failures.
+- **Correction and verification:** Shortened the revision identifier to `0006_index_backoff`, applied the full chain to disposable PostgreSQL 17, and passed all four integration cases.
+
 ### RB-014 · Cross-language cases had same-language duplicates
 
 - **Milestone:** [M3](milestones/03-evaluation.md)
@@ -70,12 +84,25 @@ Use this log when a finding needs follow-up, changes an implementation decision,
 
 ## Resolved
 
+### RB-016 · PostgreSQL document registration needs integration verification
+
+- **Milestone:** [M4](milestones/04-api-persistence.md)
+- **Type and status:** Database verification, resolved 2026-11-21.
+- **Observation:** The document adapter inserts a document and its initial ingestion job in one transaction and relies on the owner/digest unique constraint to resolve concurrent uploads.
+- **Correction and verification:** Applied Alembic revision `0001_document_catalog` to a disposable PostgreSQL 17 container. Added an opt-in integration case that synchronizes two requests after digest lookup, then verifies both return one document ID, exactly one document and job persist, a fresh catalog read sees `queued`, and only the winning file remains. The 60-test suite passed with `RADBARG_TEST_DATABASE_URL` set to the disposable database; the temporary database was isolated from existing containers.
+
+### RB-015 · Browser demo E5 missed the configured model cache
+
+- **Milestone:** [M4](milestones/04-api-persistence.md).
+- **Observation:** E5 worked when Hugging Face settings were present in the process environment. The browser demo failed to find its cached artifacts when settings came from `.env`, because the Hub library had already read its import-time settings.
+- **Correction and verification:** Load the Hub client when E5 is first selected. The restarted demo answered the same question first with lexical embeddings (512 dimensions), then with cached E5 (384 dimensions). The model switch created an E5 index and both answers cited the original PDF at page 1.
+
 ### RB-007 · Redirecting Persian CLI output fails on Windows
 
 - **Milestone:** [M1](milestones/01-pdf-retrieval.md#review-acceptance)
 - **Type and status:** CLI bug, resolved on 2026-11-20.
 - **Reproduction:** On Windows with ordinary redirected Python stdout using `cp1256`, run `radbarg extract data/m1/fa-observatory.pdf` in a subprocess with stdout captured and no encoding override. Exit code is 1 and stderr contains `UnicodeEncodeError`. The README's English search question also fails in the same environment when its result contains the Persian page.
-- **Location:** [Raw page output](../src/radbarg/cli.py) and ranked excerpt output use the stream encoding.
+- **Location:** [Raw page output](../src/cli/main.py) and ranked excerpt output use the stream encoding.
 - **Acceptance:** Run both CLI commands with redirected output and no UTF-8 environment override. Verify exit code zero and the intact Persian text.
 - **Resolution and verification:** The CLI reconfigures redirected stdout and
   stderr to UTF-8 at startup. Regression subprocess checks verify UTF-8 Persian
@@ -87,7 +114,7 @@ Use this log when a finding needs follow-up, changes an implementation decision,
 - **Milestone:** [M1](milestones/01-pdf-retrieval.md#review-acceptance)
 - **Type and status:** Retrieval bug, resolved on 2026-11-20.
 - **Reproduction:** Run `mixed-reservation-and-loans` from [the cases](../data/m1/cases.jsonl) with `--top-k 2`, supplying the observatory PDF twice and the library PDF once. Both results cite observatory page 1. With unique inputs, library page 1 is rank 2.
-- **Location:** [Candidate construction](../src/radbarg/retrieval.py) embeds and ranks chunks each time the same content is supplied.
+- **Location:** [Candidate construction](../src/retrieval/service.py) embeds and ranks chunks each time the same content is supplied.
 - **Acceptance:** Deduplicate before ranking using the existing stable identifiers. Verify one candidate per chunk and both expected source documents in the top two, including when the duplicate content has a different filename.
 - **Resolution and verification:** Candidate construction now keeps the first
   document for each stable SHA-256 `document_id` before chunking and embedding.

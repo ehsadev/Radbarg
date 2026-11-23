@@ -9,7 +9,7 @@
 | Step | Requirement and input | Actual output | Acceptance check |
 |---|---|---|---|
 | 00.1 | Initialize the empty Radbarg workspace and choose the project toolchain. | Local Git repository on `main`, Python 3.13 config, [package settings](../../pyproject.toml) and [lockfile](../../uv.lock). | `git status` identifies `main`. Locked dependency sync succeeds. |
-| 00.2 | Add the Python package and a runnable command. | [CLI](../../src/radbarg/cli.py), module entry point and [tests](../../tests/test_cli.py). | CLI prints help and reports its installed version. Test suite passes. |
+| 00.2 | Add the Python package and a runnable command. | [CLI](../../src/cli/main.py), module entry point and [tests](../../tests/test_cli.py). | CLI prints help and reports its installed version. Test suite passes. |
 | 00.3 | Turn the product brief into a repository guide and scoped agent workflows. | [Architecture](../architecture.md), [evaluation protocol](../evaluation.md), [AGENTS.md](../../AGENTS.md) and [two project skills](../agent-toolkit.md#skills). | Both skills pass validation. Internal Markdown links resolve. |
 | 00.4 | Configure repeatable verification for development and CI. | Ruff, mypy, pytest and a [GitHub Actions workflow](../../.github/workflows/ci.yml) targeting Windows and Linux. | Local checks pass and the workflow YAML parses. Hosted verification is tracked in [RB-004](../issues.md#rb-004--first-github-actions-run). |
 

@@ -2,10 +2,87 @@
 
 Bilingual PDF question answering with page citations. Radbarg is a learning project in retrieval-augmented generation (RAG) using Persian and English PDFs.
 
-The CLI extracts raw PDF text and ranks excerpts from local Persian and English
-PDFs. Each result includes the source file and one-based physical page number.
+The browser workspace shows how a PDF becomes a searchable index and how a
+question becomes an answer with source pages. The CLI exposes extraction,
+retrieval, generation and evaluation separately.
+
+## Run the browser demo
+
+![Radbarg workspace with a cited answer and a link to the source page](docs/assets/radbarg-demo.webp)
+
+From a repository checkout with Python 3.13 and uv installed:
+
+```sh
+uv sync --locked
+uv run --locked python -m demo.server
+```
+
+Open the local address printed in the terminal. Pass `--port 8765` to request
+a fixed port. Load the sample PDF and ask
+`How many books can a library member borrow?`, or upload a text-based PDF of
+your own. Open a citation to view the original PDF at its physical page.
+Open the saved files section to search an existing PDF. The advanced section
+contains the model selectors and previews of extracted text, chunks,
+embeddings and retrieved evidence.
+
+The default uses local lexical embeddings and an extractive answer from
+retrieved evidence. Choose multilingual E5 for semantic embeddings. Its first
+run needs the pinned model files in the local cache or access to download them.
+To add generative models, copy `.env.example` to `.env` and set the
+OpenAI-compatible endpoint and key. Use `RADBARG_DEMO_GENERATION_MODELS` to
+list the provider model IDs you want to offer in the chat. With a configured
+provider, selected excerpts and the question are sent to that provider.
+
+Open the advanced section to add OpenRouter keys and enable free models.
+Add backup keys through the same form or use the comma-separated
+`RADBARG_OPENROUTER_API_KEYS` setting in `.env`. The form stores keys in
+server memory until restart. The demo tries another key for HTTP 401, 429,
+502, 503 or 504 and prefers the last successful key for later requests.
+Online embeddings send PDF text chunks and questions to OpenRouter.
+Use both local model choices for confidential files.
+
+The local library and model-specific indexes survive a restart under
+`data/local/demo`, which Git ignores. Use `--data-dir` to put them elsewhere.
+The demo listens on loopback and is intended for personal use on your machine.
+The persistent API worker can OCR image-only pages with the English and Persian
+Tesseract language packs. OCR is bounded and preserves physical page numbers;
+recognition quality depends on scan quality and still needs evaluation on a
+representative Persian corpus.
 
 ## Run locally
+
+### Persistent API and ingestion worker
+
+The PostgreSQL API and background worker are a separate multi-user foundation
+from the loopback browser demo. Copy `.env.example` to `.env` and configure the
+database, owner and Qdrant values. To start PostgreSQL, Qdrant, migrations, the
+API and worker together, run:
+
+```sh
+docker compose up --build
+```
+
+The API is available at `http://127.0.0.1:8000`. Set `RADBARG_LLM_API_KEY` to
+enable generated answers. The first API or worker request downloads the pinned
+E5 files unless they are already cached in the persistent model volume.
+
+For a local Python setup, apply the schema and start the API and worker in
+separate terminals after PostgreSQL and Qdrant are available:
+
+```sh
+uv run --locked alembic upgrade head
+uv run --locked uvicorn api.server:create_app --factory --host 127.0.0.1 --port 8000
+uv run --locked radbarg-worker
+```
+
+The API currently uses one configured local owner for development. It exposes
+owner-scoped document and conversation routes; `POST /conversations/{id}/messages`
+accepts a question and returns the persisted turn with citation availability.
+The worker uses the pinned multilingual E5 model and creates the configured
+Qdrant collection with 384 dimensions if it does not already exist. The vector
+collection must use the same embedding model and dimension for every indexed
+document. Multi-user sign-in, admin controls, subscriptions and production
+authentication remain planned for M6.
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) (0.13.6 or newer), then run these commands from the project root. The project targets Python 3.13.
 
@@ -21,6 +98,45 @@ skipped pages on standard error. The first search downloads about 490 MB of
 Inference runs locally on CPU. Set `HF_HUB_OFFLINE=1` to search using an existing
 Hugging Face cache. The [M1 corpus](data/m1/README.md) includes both sample PDFs
 and their evidence labels.
+
+## Retrieval evaluation
+
+The frozen `m3-v3` comparison set contains 52 Persian and English retrieval
+cases. The recorded E5 small baseline uses 256-token chunks, 24-word overlap,
+exact cosine ranking and top 5. It retrieved required evidence for 27/52 cases
+(Recall@5 0.519); English was 14/26 (0.538), Persian 13/26 (0.500), and
+cross-language retrieval 1/26 (0.038). Direct lookup was 26/26. The measured
+query latency was p50 2.03 s and p95 2.82 s on Windows 11. A 128-token run had
+the same overall recall (0.519) and higher latency (p50 2.66 s, p95 2.98 s).
+These are retrieval-only runs: generation, answer correctness and citation
+support were not evaluated. Cross-language retrieval remains a known weakness.
+See the raw [baseline predictions](reports/m3-v3/baseline.jsonl),
+[baseline report](reports/m3-v3/baseline-report.json) and
+[128-token comparison](reports/m3-v3/chunk-128-report.json).
+
+## Code layout
+
+All application code lives under the single `src/` source root. Packages are
+named after their capabilities; the project name is not repeated in every
+folder. Application services stay with the capability they implement instead
+of collecting in a global `services/` directory.
+
+```text
+src/
+├── documents/   # document contracts, service, HTTP routes and storage adapters
+├── ingestion/   # PDF extraction, chunking and embeddings
+├── retrieval/   # passage search and ranking
+├── answers/     # answer context, validation and citation resolution
+├── providers/   # external model API adapters
+├── evaluation/  # datasets, benchmark runs and scoring
+├── demo/        # local browser demo and static files
+├── api/         # FastAPI app composition and dependency wiring
+└── cli/         # command-line interface
+```
+
+The API and CLI are entry points. They call capability services; database,
+file storage and model-provider details stay in adapters. The installed
+command remains `radbarg` even though its Python package is `cli`.
 
 ### Generate a grounded answer
 

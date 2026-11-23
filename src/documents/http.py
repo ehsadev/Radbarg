@@ -1,0 +1,176 @@
+"""HTTP contracts and routes for the persistent document catalog."""
+
+import base64
+import binascii
+from datetime import datetime
+from pathlib import PurePath
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import (
+    APIRouter,
+    Depends,
+    HTTPException,
+    Query,
+    Request,
+    UploadFile,
+    status,
+)
+from pydantic import BaseModel, ConfigDict, Field
+from starlette.concurrency import run_in_threadpool
+
+from documents.contracts import DocumentStatus
+from documents.service import DocumentDeletionService, DocumentService, UploadTooLarge
+
+
+class DocumentAccepted(BaseModel):
+    document_id: UUID
+    status: DocumentStatus
+
+
+class DocumentSummary(BaseModel):
+    document_id: UUID
+    filename: str
+    status: DocumentStatus
+
+
+class DocumentPage(BaseModel):
+    documents: list[DocumentSummary]
+    next_cursor: str | None = None
+
+
+class DocumentPageQuery(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    limit: int = Field(default=20, ge=1, le=100)
+    cursor: str | None = Field(default=None, min_length=1, max_length=512)
+
+
+def local_owner(request: Request) -> UUID:
+    owner_id: UUID = request.app.state.local_owner_id
+    return owner_id
+
+
+def get_document_service(request: Request) -> DocumentService:
+    service: DocumentService = request.app.state.document_service
+    return service
+
+
+LocalOwner = Annotated[UUID, Depends(local_owner)]
+DocumentServiceDependency = Annotated[DocumentService, Depends(get_document_service)]
+
+
+def get_deletion_service(request: Request) -> DocumentDeletionService:
+    service: DocumentDeletionService = request.app.state.document_deletion_service
+    return service
+
+
+DocumentDeletionServiceDependency = Annotated[
+    DocumentDeletionService, Depends(get_deletion_service)
+]
+
+router = APIRouter(prefix="/documents", tags=["documents"])
+MAX_UPLOAD_BYTES = 25 * 1024 * 1024
+
+
+def _encode_cursor(created_at: datetime, document_id: UUID) -> str:
+    value = f"{created_at.isoformat()}|{document_id}"
+    return base64.urlsafe_b64encode(value.encode()).decode().rstrip("=")
+
+
+def _decode_cursor(cursor: str) -> tuple[datetime, UUID]:
+    try:
+        padded = cursor + "=" * (-len(cursor) % 4)
+        decoded = base64.urlsafe_b64decode(padded).decode()
+        timestamp, identifier = decoded.split("|", maxsplit=1)
+        return datetime.fromisoformat(timestamp), UUID(identifier)
+    except (ValueError, UnicodeDecodeError, binascii.Error) as error:
+        raise HTTPException(
+            status_code=400, detail="Invalid pagination cursor"
+        ) from error
+
+
+async def _validate_pdf(upload: UploadFile) -> str:
+    filename = PurePath((upload.filename or "document.pdf").replace("\\", "/")).name
+    if not filename.lower().endswith(".pdf"):
+        raise HTTPException(status_code=415, detail="Only PDF files are supported")
+    signature = await upload.read(5)
+    await upload.seek(0)
+    if not signature.startswith(b"%PDF-"):
+        raise HTTPException(status_code=415, detail="Uploaded file is not a PDF")
+    return filename or "document.pdf"
+
+
+@router.post("", response_model=DocumentAccepted, status_code=status.HTTP_202_ACCEPTED)
+async def upload_document(
+    upload: UploadFile,
+    owner_id: LocalOwner,
+    service: DocumentServiceDependency,
+) -> DocumentAccepted:
+    filename = await _validate_pdf(upload)
+    try:
+        result = await run_in_threadpool(
+            service.register, owner_id, filename, upload.file, MAX_UPLOAD_BYTES
+        )
+    except UploadTooLarge as error:
+        raise HTTPException(
+            status_code=413, detail="PDF exceeds the 25 MiB limit"
+        ) from error
+    return DocumentAccepted(
+        document_id=result.document_id,
+        status=DocumentStatus(result.status),
+    )
+
+
+@router.get("", response_model=DocumentPage)
+def list_documents(
+    owner_id: LocalOwner,
+    service: DocumentServiceDependency,
+    limit: int = Query(default=20, ge=1, le=100),
+    cursor: str | None = Query(default=None, min_length=1, max_length=512),
+) -> DocumentPage:
+    decoded_cursor = _decode_cursor(cursor) if cursor else None
+    result = service.list_owned(owner_id, limit, decoded_cursor)
+    next_cursor = (
+        _encode_cursor(result.documents[-1].created_at, result.documents[-1].id)
+        if result.has_more and result.documents
+        else None
+    )
+    return DocumentPage(
+        documents=[
+            DocumentSummary(
+                document_id=row.id,
+                filename=row.original_filename,
+                status=DocumentStatus(row.status),
+            )
+            for row in result.documents
+        ],
+        next_cursor=next_cursor,
+    )
+
+
+@router.get("/{document_id}", response_model=DocumentSummary)
+def get_document(
+    document_id: UUID,
+    owner_id: LocalOwner,
+    service: DocumentServiceDependency,
+) -> DocumentSummary:
+    row = service.get_owned(owner_id, document_id)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Document not found")
+    return DocumentSummary(
+        document_id=row.id,
+        filename=row.original_filename,
+        status=DocumentStatus(row.status),
+    )
+
+
+@router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_document(
+    document_id: UUID,
+    owner_id: LocalOwner,
+    service: DocumentDeletionServiceDependency,
+) -> None:
+    deleted = await run_in_threadpool(service.delete, owner_id, document_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Document not found")

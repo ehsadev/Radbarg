@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from pathlib import Path
 
-from radbarg.benchmark import run_retrieval_cases
+from evaluation.benchmark import run_retrieval_cases
 
 DATASET = Path(__file__).resolve().parents[1] / "data" / "m3"
 

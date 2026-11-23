@@ -6,7 +6,9 @@ readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "alembic>=1.20.1",
+    "cryptography>=50.0.2",
     "fastapi>=0.165.0",
+    "google-auth>=2.63.1",
     "huggingface-hub>=1",
     "numpy>=2",
     "onnxruntime>=1.20",
@@ -14,6 +16,7 @@ dependencies = [
     "pymupdf>=1.27.2.3,<2",
     "python-dotenv>=1.0,<2",
     "python-multipart>=0.0.34",
+    "requests>=2.34.2",
     "sqlalchemy>=2.1.9",
     "tokenizers>=0.21",
     "uvicorn>=0.35,<1",

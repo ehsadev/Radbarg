@@ -62,7 +62,9 @@ API and worker together, run:
 docker compose up --build
 ```
 
-The API is available at `http://127.0.0.1:8000`. Set `RADBARG_LLM_API_KEY` to
+The Compose setup is for local development and includes a development database
+password and a fixed local owner. The API is available at `http://127.0.0.1:8000`.
+Set `RADBARG_LLM_API_KEY` to
 enable generated answers. The first API or worker request downloads the pinned
 E5 files unless they are already cached in the persistent model volume.
 
@@ -153,8 +155,8 @@ uv run --locked radbarg search data/m1/fa-observatory.pdf --query "بازدید 
 The sample values target OpenAI; substitute settings from your provider. For
 OpenRouter, use an endpoint ending in `/api/v1/chat/completions` and a model ID
 enabled for your account. Set `$env:DEBUG = "true"` before running to log the
-request endpoint/model and provider error body (up to 8 KB); logs never include
-the API key. `.env` is ignored by Git and should contain your private API key.
+model, prompt size and provider HTTP status. `.env` is ignored by Git and should
+contain your private API key.
 The first run also needs the local E5 model artifacts described above.
 
 ## Verify a change

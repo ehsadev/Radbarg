@@ -73,9 +73,8 @@ class OpenAICompatibleProvider(AnswerProvider):
         }
         if debug:
             logger.warning(
-                "LLM request: endpoint=%s model=%s method=POST messages=%s "
+                "LLM request: model=%s method=POST messages=%s "
                 "prompt_bytes=%d api_key_configured=%s",
-                self.endpoint,
                 self.model,
                 ["system", "user"],
                 len(system.encode("utf-8")) + len(user.encode("utf-8")),
@@ -94,17 +93,9 @@ class OpenAICompatibleProvider(AnswerProvider):
             raise ProviderTimeout("model provider timed out") from exc
         except HTTPError as exc:
             if debug:
-                try:
-                    error_body = exc.read(8192).decode("utf-8", errors="replace")
-                except OSError:
-                    error_body = "<could not read response body>"
-                logger.error(
-                    "LLM HTTP error: status=%d reason=%s response_body=%s",
-                    exc.code,
-                    exc.reason,
-                    error_body,
-                )
-            raise ProviderHTTPError(exc.code) from exc
+                logger.error("LLM HTTP error: status=%d", exc.code)
+            exc.close()
+            raise ProviderHTTPError(exc.code) from None
         except (URLError, OSError) as exc:
             if isinstance(exc, URLError) and isinstance(exc.reason, TimeoutError):
                 raise ProviderTimeout("model provider timed out") from exc

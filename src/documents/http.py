@@ -2,9 +2,9 @@
 
 import base64
 import binascii
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import PurePath
-from typing import Annotated
+from typing import Annotated, Protocol
 from uuid import UUID
 
 from fastapi import (
@@ -16,6 +16,7 @@ from fastapi import (
     UploadFile,
     status,
 )
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
@@ -51,12 +52,36 @@ def local_owner(request: Request) -> UUID:
     return owner_id
 
 
+class SessionResolver(Protocol):
+    def resolve_session(self, token: str, now: datetime) -> UUID | None: ...
+
+
+def request_owner(
+    request: Request,
+    credentials: Annotated[
+        HTTPAuthorizationCredentials | None, Depends(HTTPBearer(auto_error=False))
+    ],
+) -> UUID:
+    sessions: SessionResolver | None = request.app.state.sessions
+    if sessions is None:
+        return local_owner(request)
+    if credentials is not None:
+        owner_id = sessions.resolve_session(credentials.credentials, datetime.now(UTC))
+        if owner_id is not None:
+            return owner_id
+    raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Valid session required",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+
 def get_document_service(request: Request) -> DocumentService:
     service: DocumentService = request.app.state.document_service
     return service
 
 
-LocalOwner = Annotated[UUID, Depends(local_owner)]
+RequestOwner = Annotated[UUID, Depends(request_owner)]
 DocumentServiceDependency = Annotated[DocumentService, Depends(get_document_service)]
 
 
@@ -104,7 +129,7 @@ async def _validate_pdf(upload: UploadFile) -> str:
 @router.post("", response_model=DocumentAccepted, status_code=status.HTTP_202_ACCEPTED)
 async def upload_document(
     upload: UploadFile,
-    owner_id: LocalOwner,
+    owner_id: RequestOwner,
     service: DocumentServiceDependency,
 ) -> DocumentAccepted:
     filename = await _validate_pdf(upload)
@@ -124,7 +149,7 @@ async def upload_document(
 
 @router.get("", response_model=DocumentPage)
 def list_documents(
-    owner_id: LocalOwner,
+    owner_id: RequestOwner,
     service: DocumentServiceDependency,
     limit: int = Query(default=20, ge=1, le=100),
     cursor: str | None = Query(default=None, min_length=1, max_length=512),
@@ -152,7 +177,7 @@ def list_documents(
 @router.get("/{document_id}", response_model=DocumentSummary)
 def get_document(
     document_id: UUID,
-    owner_id: LocalOwner,
+    owner_id: RequestOwner,
     service: DocumentServiceDependency,
 ) -> DocumentSummary:
     row = service.get_owned(owner_id, document_id)
@@ -168,7 +193,7 @@ def get_document(
 @router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_document(
     document_id: UUID,
-    owner_id: LocalOwner,
+    owner_id: RequestOwner,
     service: DocumentDeletionServiceDependency,
 ) -> None:
     deleted = await run_in_threadpool(service.delete, owner_id, document_id)

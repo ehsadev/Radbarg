@@ -14,18 +14,21 @@ from documents.adapters.ingestion import PostgresVectorIndex, QdrantRestClient
 from documents.adapters.owners import PostgresOwnerRegistry
 from documents.adapters.postgres import PostgresDocumentCatalog
 from documents.contracts import OwnerRegistry, resolve_local_owner
+from documents.http import SessionResolver
 from documents.http import router as documents_router
 from documents.service import DocumentDeletionService, DocumentService
 
 
 def create_app(
-    configured_owner_id: str,
+    configured_owner_id: str | None,
     engine: Engine,
     file_root: str = "data/documents",
     qdrant_url: str = "http://127.0.0.1:6333",
     qdrant_collection: str = "radbarg_chunks",
     qdrant_api_key: str | None = None,
     conversation_answerer: ConversationAnswerer | None = None,
+    *,
+    sessions: SessionResolver | None = None,
 ) -> FastAPI:
     from pathlib import Path
 
@@ -39,13 +42,7 @@ def create_app(
         if conversation_answerer is not None
         else None
     )
-    app = create_local_app(
-        configured_owner_id,
-        PostgresOwnerRegistry(engine),
-        service,
-        conversation_service,
-    )
-    app.state.document_deletion_service = DocumentDeletionService(
+    deletion_service = DocumentDeletionService(
         catalog,
         files,
         PostgresVectorIndex(
@@ -54,6 +51,22 @@ def create_app(
             engine,
         ),
     )
+    if sessions is not None:
+        if conversation_service is None:
+            raise ValueError("Account API requires a conversation service")
+        return create_account_app(
+            sessions, service, conversation_service, deletion_service
+        )
+
+    if configured_owner_id is None:
+        raise ValueError("Local API requires a configured owner ID")
+    app = create_local_app(
+        configured_owner_id,
+        PostgresOwnerRegistry(engine),
+        service,
+        conversation_service,
+    )
+    app.state.document_deletion_service = deletion_service
     return app
 
 
@@ -69,10 +82,33 @@ def create_local_app(
         yield
 
     app = FastAPI(title="Radbarg", lifespan=lifespan)
+    app.state.sessions = None
+    _mount_routers(app, document_service, conversation_service)
+    return app
+
+
+def create_account_app(
+    sessions: SessionResolver,
+    document_service: DocumentService,
+    conversation_service: ConversationService,
+    deletion_service: DocumentDeletionService,
+) -> FastAPI:
+    """Create an API whose document and conversation owner is the active session."""
+    app = FastAPI(title="Radbarg")
+    app.state.sessions = sessions
+    app.state.document_deletion_service = deletion_service
+    _mount_routers(app, document_service, conversation_service)
+    return app
+
+
+def _mount_routers(
+    app: FastAPI,
+    document_service: DocumentService | None,
+    conversation_service: ConversationService | None,
+) -> None:
     if document_service is not None:
         app.state.document_service = document_service
     if conversation_service is not None:
         app.state.conversation_service = conversation_service
     app.include_router(documents_router)
     app.include_router(conversations_router)
-    return app

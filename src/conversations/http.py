@@ -10,7 +10,7 @@ from starlette.concurrency import run_in_threadpool
 
 from answers.application import AnswerError
 from conversations.service import ConversationService, MessageRecord
-from documents.http import LocalOwner
+from documents.http import RequestOwner
 
 
 class ConversationCreate(BaseModel):
@@ -75,7 +75,7 @@ router = APIRouter(prefix="/conversations", tags=["conversations"])
 @router.post("", response_model=ConversationView, status_code=status.HTTP_201_CREATED)
 async def create_conversation(
     body: ConversationCreate,
-    owner_id: LocalOwner,
+    owner_id: RequestOwner,
     service: ConversationServiceDependency,
 ) -> ConversationView:
     try:
@@ -87,7 +87,7 @@ async def create_conversation(
 
 @router.get("", response_model=list[ConversationView])
 async def list_conversations(
-    owner_id: LocalOwner,
+    owner_id: RequestOwner,
     service: ConversationServiceDependency,
     limit: int = Query(default=20, ge=1, le=100),
 ) -> list[ConversationView]:
@@ -98,7 +98,7 @@ async def list_conversations(
 @router.get("/{conversation_id}/messages", response_model=MessageList)
 async def get_messages(
     conversation_id: UUID,
-    owner_id: LocalOwner,
+    owner_id: RequestOwner,
     service: ConversationServiceDependency,
     limit: int = Query(default=100, ge=1, le=200),
 ) -> MessageList:
@@ -117,7 +117,7 @@ async def get_messages(
 async def ask_question(
     conversation_id: UUID,
     body: MessageCreate,
-    owner_id: LocalOwner,
+    owner_id: RequestOwner,
     service: ConversationServiceDependency,
 ) -> MessageList:
     try:

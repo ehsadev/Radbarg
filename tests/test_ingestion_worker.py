@@ -116,6 +116,23 @@ def test_index_failure_is_retryable_and_never_marks_ready() -> None:
     assert queue.failures == [(JOB, "adapter_failed", True)]
 
 
+def test_page_quota_denial_prevents_index_publication() -> None:
+    queue, index = Queue(), Index()
+    reservations: list[tuple[UUID, int]] = []
+
+    def reserve(job: IngestionJob, pages: int) -> bool:
+        reservations.append((job.id, pages))
+        return False
+
+    service = IngestionWorker(
+        queue, Extractor(), Embedder(), index, reserve_pages=reserve
+    )
+    assert service.run_once()
+    assert reservations == [(JOB.id, 1)]
+    assert queue.failures == [(JOB, "page_quota_exceeded", False)]
+    assert not queue.ready and not index.calls
+
+
 @pytest.mark.parametrize(
     ("error", "expected"),
     [

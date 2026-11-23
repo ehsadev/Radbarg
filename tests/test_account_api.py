@@ -2,11 +2,45 @@ from datetime import UTC, datetime
 from unittest.mock import create_autospec
 from uuid import UUID, uuid4
 
+import pytest
 from fastapi.testclient import TestClient
 
 from api.app import create_account_app
 from conversations.service import ConversationService
+from documents.http import SessionResolver
 from documents.service import DocumentDeletionService, DocumentRecord, DocumentService
+
+
+@pytest.mark.parametrize(
+    "origin,expected",
+    [(None, 403), ("https://other.test", 403), ("https://radbarg.test", 204)],
+)
+def test_cookie_mutations_require_configured_origin(
+    origin: str | None, expected: int
+) -> None:
+    owner = uuid4()
+    document = uuid4()
+    sessions = create_autospec(SessionResolver, instance=True)
+    sessions.resolve_session.return_value = owner
+    deletion = create_autospec(DocumentDeletionService, instance=True)
+    deletion.delete.return_value = True
+    app = create_account_app(
+        sessions,
+        create_autospec(DocumentService, instance=True),
+        create_autospec(ConversationService, instance=True),
+        deletion,
+        browser_origin="https://radbarg.test",
+    )
+    with TestClient(app, base_url="https://radbarg.test") as client:
+        client.cookies.set("radbarg_session", "cookie-token")
+        response = client.delete(
+            f"/documents/{document}", headers={"Origin": origin} if origin else {}
+        )
+    assert response.status_code == expected
+    if expected == 204:
+        deletion.delete.assert_called_once_with(owner, document)
+    else:
+        deletion.delete.assert_not_called()
 
 
 def test_account_api_uses_only_the_active_session_for_resource_ownership() -> None:

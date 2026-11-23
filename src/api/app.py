@@ -29,6 +29,7 @@ def create_app(
     conversation_answerer: ConversationAnswerer | None = None,
     *,
     sessions: SessionResolver | None = None,
+    browser_origin: str | None = None,
 ) -> FastAPI:
     from pathlib import Path
 
@@ -55,7 +56,11 @@ def create_app(
         if conversation_service is None:
             raise ValueError("Account API requires a conversation service")
         return create_account_app(
-            sessions, service, conversation_service, deletion_service
+            sessions,
+            service,
+            conversation_service,
+            deletion_service,
+            browser_origin=browser_origin,
         )
 
     if configured_owner_id is None:
@@ -92,10 +97,13 @@ def create_account_app(
     document_service: DocumentService,
     conversation_service: ConversationService,
     deletion_service: DocumentDeletionService,
+    *,
+    browser_origin: str | None = None,
 ) -> FastAPI:
     """Create an API whose document and conversation owner is the active session."""
     app = FastAPI(title="Radbarg")
     app.state.sessions = sessions
+    app.state.browser_origin = browser_origin
     app.state.document_deletion_service = deletion_service
     _mount_routers(app, document_service, conversation_service)
     return app

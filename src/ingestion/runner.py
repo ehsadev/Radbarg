@@ -2,6 +2,7 @@
 
 import os
 import time
+from datetime import UTC, datetime
 from pathlib import Path
 
 from sqlalchemy import create_engine
@@ -14,8 +15,10 @@ from documents.adapters.ingestion import (
     StoredPdfExtractor,
 )
 from documents.adapters.postgres import DocumentCleanupWorker, PostgresDeletionQueue
+from entitlements.postgres import PostgresEntitlements
+from entitlements.usage import PostgresUsageStore, Reservation
 from ingestion.embeddings import E5Encoder
-from ingestion.worker import IngestionWorker
+from ingestion.worker import IngestionJob, IngestionWorker
 from ocr.service import TesseractAdapter
 
 
@@ -30,6 +33,24 @@ def main() -> None:
         raise ValueError("RADBARG_WORKER_POLL_SECONDS must be positive")
 
     engine = create_engine(database_url, pool_pre_ping=True)
+    mode = os.environ.get("RADBARG_API_MODE", "local")
+    if mode not in {"local", "accounts"}:
+        raise ValueError("RADBARG_API_MODE must be local or accounts")
+    entitlements = PostgresEntitlements(engine)
+    usage = PostgresUsageStore(engine)
+
+    def reserve_pages(job: IngestionJob, pages: int) -> bool:
+        now = datetime.now(UTC)
+        access = entitlements.resolve(job.owner_id, now)
+        if access is None:
+            return False
+        return (
+            usage.reserve(
+                job.owner_id, "pages", job.id, now, access.limits, amount=pages
+            )
+            != Reservation.DENIED
+        )
+
     files = LocalFileStore(file_root)
     qdrant = QdrantRestClient(qdrant_url, api_key=api_key)
     qdrant.ensure_collection(collection, vector_size=384)
@@ -51,6 +72,7 @@ def main() -> None:
         StoredPdfExtractor(files, recognizer),
         embedder,
         PostgresVectorIndex(qdrant, collection, engine),
+        reserve_pages=reserve_pages if mode == "accounts" else None,
     )
     cleanup = DocumentCleanupWorker(
         PostgresDeletionQueue(engine),

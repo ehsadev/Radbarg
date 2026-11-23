@@ -2,6 +2,7 @@
 
 import base64
 import binascii
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import PurePath
 from typing import Annotated, Protocol
@@ -22,6 +23,7 @@ from starlette.concurrency import run_in_threadpool
 
 from documents.contracts import DocumentStatus
 from documents.service import DocumentDeletionService, DocumentService, UploadTooLarge
+from identity.http import SESSION_COOKIE
 
 
 class DocumentAccepted(BaseModel):
@@ -69,6 +71,17 @@ def request_owner(
         owner_id = sessions.resolve_session(credentials.credentials, datetime.now(UTC))
         if owner_id is not None:
             return owner_id
+    elif request.app.state.browser_origin is not None:
+        token = request.cookies.get(SESSION_COOKIE)
+        if token is not None:
+            if (
+                request.method not in {"GET", "HEAD", "OPTIONS"}
+                and request.headers.get("origin") != request.app.state.browser_origin
+            ):
+                raise HTTPException(status_code=403, detail="Origin not allowed")
+            owner_id = sessions.resolve_session(token, datetime.now(UTC))
+            if owner_id is not None:
+                return owner_id
     raise HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Valid session required",
@@ -129,18 +142,32 @@ async def _validate_pdf(upload: UploadFile) -> str:
 @router.post("", response_model=DocumentAccepted, status_code=status.HTTP_202_ACCEPTED)
 async def upload_document(
     upload: UploadFile,
+    request: Request,
     owner_id: RequestOwner,
     service: DocumentServiceDependency,
 ) -> DocumentAccepted:
     filename = await _validate_pdf(upload)
+    resolve_limit: Callable[[UUID], int] | None = getattr(
+        request.app.state, "resolve_upload_limit", None
+    )
+    max_bytes = MAX_UPLOAD_BYTES
+    if resolve_limit is not None:
+        max_bytes = min(max_bytes, await run_in_threadpool(resolve_limit, owner_id))
+        if max_bytes <= 0:
+            raise HTTPException(
+                status_code=403, detail="Account upload access is unavailable"
+            )
     try:
         result = await run_in_threadpool(
-            service.register, owner_id, filename, upload.file, MAX_UPLOAD_BYTES
+            service.register, owner_id, filename, upload.file, max_bytes
         )
     except UploadTooLarge as error:
-        raise HTTPException(
-            status_code=413, detail="PDF exceeds the 25 MiB limit"
-        ) from error
+        detail = (
+            "PDF exceeds the 25 MiB limit"
+            if max_bytes == MAX_UPLOAD_BYTES
+            else f"PDF exceeds the {max_bytes}-byte upload limit"
+        )
+        raise HTTPException(status_code=413, detail=detail) from error
     return DocumentAccepted(
         document_id=result.document_id,
         status=DocumentStatus(result.status),

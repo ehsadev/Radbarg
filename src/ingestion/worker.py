@@ -1,6 +1,6 @@
 """Framework-free orchestration for retryable document ingestion."""
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Protocol
 from uuid import UUID
@@ -80,11 +80,14 @@ class IngestionWorker:
         extractor: ExtractionPort,
         embedder: EmbeddingPort,
         index: RevisionIndexPort,
+        *,
+        reserve_pages: Callable[[IngestionJob, int], bool] | None = None,
     ) -> None:
         self._queue = queue
         self._extractor = extractor
         self._embedder = embedder
         self._index = index
+        self._reserve_pages = reserve_pages
 
     def run_once(self) -> bool:
         """Claim and process at most one job; return whether a job was claimed."""
@@ -94,6 +97,10 @@ class IngestionWorker:
 
         try:
             document = self._extractor.extract(job)
+            pages = len(document.pages) + len(document.skipped_pages)
+            if self._reserve_pages is not None and not self._reserve_pages(job, pages):
+                self._queue.report_failure(job, "page_quota_exceeded", retryable=False)
+                return True
             chunks = tuple(
                 chunk_document(document, self._embedder.count_passage_tokens)
             )

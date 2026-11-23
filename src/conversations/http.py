@@ -9,6 +9,10 @@ from pydantic import BaseModel, ConfigDict, Field
 from starlette.concurrency import run_in_threadpool
 
 from answers.application import AnswerError
+from conversations.account_answering import (
+    AccountAnswerQuotaExceeded,
+    AccountModelAccessDenied,
+)
 from conversations.service import ConversationService, MessageRecord
 from documents.http import RequestOwner
 
@@ -126,6 +130,14 @@ async def ask_question(
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except AccountModelAccessDenied as exc:
+        raise HTTPException(
+            status_code=403, detail="Account model access is unavailable"
+        ) from exc
+    except AccountAnswerQuotaExceeded as exc:
+        raise HTTPException(
+            status_code=429, detail="Account answer quota reached"
+        ) from exc
     except AnswerError as exc:
         raise HTTPException(status_code=502, detail="Answer provider failed") from exc
     if records is None:

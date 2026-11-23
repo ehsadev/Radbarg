@@ -511,6 +511,7 @@ class PostgresIngestionQueue:
             "invalid_vectors",
             "adapter_failed",
             "worker_failed",
+            "page_quota_exceeded",
         }
         safe_code = error_code if error_code in allowed_codes else "worker_failed"
         should_retry = retryable and job.attempt_count < self._max_attempts

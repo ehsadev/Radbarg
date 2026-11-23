@@ -8,8 +8,8 @@ Use this log when a finding needs follow-up, changes an implementation decision,
 
 - **Milestone:** [M6](milestones/06-accounts-ocr-subscriptions.md)
 - **Type and status:** Product and quality validation, open.
-- **Observation:** The bounded OCR worker accepts English and Persian and keeps page provenance. A live Tesseract check on a synthetic English scan returned the correct page and most expected text but missed the end of a line. No representative Persian/English scan corpus, sign-in/email provider, payment provider/currency or quota values are configured.
-- **Next action:** Evaluate OCR on labeled representative scans; then settle identity, mail, billing and quota decisions before enabling multi-user or paid access. No live authentication or payment integration is claimed.
+- **Observation:** Tesseract 5.3.0 matched three of three English and one of three Persian evidence excerpts on four synthetic rasterized pages. On Persian page 1 it omitted a line and misread a Latin name. Page numbers and provenance were preserved. No representative scan corpus, mail provider, payment provider, currency or quota values are configured.
+- **Next action:** Evaluate OCR on labeled representative scans. Configure and verify browser sign-in, mail delivery and billing adapters before enabling multi-user or paid access.
 
 ### RB-018 · Alembic revision identifier length
 
@@ -37,7 +37,8 @@ Use this log when a finding needs follow-up, changes an implementation decision,
 - **Milestone:** [M2](milestones/02-grounded-answers.md)
 - **Type and status:** Configuration issue under investigation.
 - **Observation:** The maintainer's `.env` sets `RADBARG_LLM_ENDPOINT=https://openrouter.ai/api/v1`, but the HTTP adapter POSTs directly to the configured endpoint. Chat Completions requests require the `/chat/completions` route. The provider returned HTTP 401 during a manual run; the secret value was not inspected or recorded.
-- **Correction and next check:** The `.env` endpoint needs to be `https://openrouter.ai/api/v1/chat/completions`. Added opt-in `DEBUG=true` request diagnostics (endpoint, model, message roles and prompt size) and provider HTTP error body logging, with API keys excluded. Load `.env` into the current process and rerun; inspect the provider's error body if 401 persists.
+- **Correction and next check:** Use `https://openrouter.ai/api/v1/chat/completions` in `.env`. `DEBUG=true` reports the model, prompt size and HTTP status. If 401 persists, verify the configured key and its account permissions with the provider.
+- **2026-11-23 verification:** Removed upstream error bodies and endpoint URLs from debug logs after review. A controlled 401 check supplied a private body, reason, prompt, API key and endpoint query token and verified that the logs disclosed only safe metadata.
 
 ### RB-012 · CLI did not load dotenv configuration
 
@@ -83,6 +84,12 @@ Use this log when a finding needs follow-up, changes an implementation decision,
 - **Resolution and verification:** Used the existing pinned E5 artifacts with `HF_HUB_CACHE=data/local/huggingface/hub` and `HF_HUB_OFFLINE=1`, cleared proxy variables only for the test process, then ran the public `radbarg search --answer` CLI against an ephemeral OpenAI-compatible HTTP stub with network-enabled execution. Both requests reached the local stub with the expected `model`, system/user message roles and serialized passage payload. The answerable case returned a Persian answer with a resolved `fa-observatory.pdf` page 1 citation and exit code 0; the unanswerable case returned the explicit insufficient-evidence response and exit code 0. Two HTTP requests were observed. No external provider or credentials were used.
 
 ## Resolved
+
+### RB-019 · Concurrent identity sign-in returned an invalid result
+
+- **Milestone:** [M6](milestones/06-accounts-ocr-subscriptions.md#activity-and-review)
+- **Resolution:** Read the winning account ID and creation timestamp from a full SQL result row after the competing insert. The previous scalar read returned only the UUID.
+- **Verification:** Two parallel sign-ins against PostgreSQL 17 returned the same ID. A repeat sign-in preserved the original timestamp, and the test found zero orphan candidate accounts.
 
 ### RB-016 · PostgreSQL document registration needs integration verification
 

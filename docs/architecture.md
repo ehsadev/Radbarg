@@ -169,6 +169,15 @@ The next product stage builds on the document catalog as a modular monolith. Ide
 - Support linking a verified email identity to Google only after proving control of both identities. Define account recovery, session expiry and revocation before public release.
 - Replace the local owner startup dependency before enabling multi-user routes. Exercise authorization across users on every document and admin operation.
 
+The account API factory resolves document and conversation ownership from an
+opaque bearer session and rejects requests without a valid session. The existing
+local factory still resolves its configured startup owner. The identity domains
+bind email-link proofs to the initiating account and bind OIDC state to the
+initiating browser. The OIDC code exchange uses a persisted PKCE verifier and
+checks the returned nonce. PostgreSQL stores token digests and uses conditional
+updates for single-use challenges. Browser cookie and CSRF wiring, Google token
+validation, mail delivery and public sign-in are pending.
+
 ### OCR ingestion
 
 - Keep text extraction as the first attempt. Detect pages with little or no usable extracted text and schedule only those pages for OCR, preserving usable native text on other pages.
@@ -182,6 +191,7 @@ The next product stage builds on the document catalog as a modular monolith. Ide
 - Treat a payment provider as an adapter. Verify webhook signatures, record provider event IDs uniquely, and make event processing idempotent. Never grant paid access from a browser redirect alone.
 - Represent gifted access with an auditable grant carrying issuer, recipient, reason, start time, expiry and revocation state. Keep a separate, time-bounded test entitlement that can be granted and revoked by an authorized administrator.
 - Define renewal, cancellation, expiry, failed payment, refund and overlapping grant precedence before integrating live payment collection.
+- Current domain precedence is active subscription, then gift, then test grant. All time windows are half-open. Quota limits and usage are supplied by the caller. The billing service requires a trusted event verifier and a transaction that reserves event IDs and serializes changes to each subscription. Quota enforcement and payment adapters still require persistent wiring.
 - An active subscription grants access to the Radbarg-hosted model catalog without a user API key. A user-provided compatible endpoint is configured with the user's base URL, model ID and secret API key. Apply account-level storage and model configuration boundaries, and enforce hosted-model usage against the subscription entitlement.
 
 ### Administration and audit

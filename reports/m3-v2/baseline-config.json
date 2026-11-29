@@ -1,0 +1,29 @@
+{
+  "created_at": "2026-11-20T22:41:08.142372+00:00",
+  "code_revision": "02f7163f9214f5eb602b4658731629c32d0899df",
+  "dataset": {
+    "corpus_version": "m3-v2",
+    "cases_version": "m3-v2",
+    "manifest_sha256": "00c589b2a33bfdfdf7b3ab62d767659f28b27672aca2f767eb850a625fd78a20",
+    "cases_sha256": "f2291fe3c11078fdf7b704ea4931dcd270d2acb8a838f4780157668e7a46f3a8",
+    "split": "comparison",
+    "selected_cases": 52
+  },
+  "environment": {
+    "python": "3.13.16",
+    "platform": "Windows-11-10.0.26200-SP0"
+  },
+  "retrieval": {
+    "embedding_model": "intfloat/multilingual-e5-small",
+    "embedding_revision": "ccc66d3bcd826f577e26b9a4072cc5fe3a7ad6a3",
+    "ranking": "exact cosine similarity",
+    "top_k": 5,
+    "chunk_token_budget": 256,
+    "chunk_overlap_words": 24
+  },
+  "generation": {
+    "status": "not_run",
+    "reason": "retrieval-only baseline; no provider request was made"
+  },
+  "prediction_errors": 0
+}

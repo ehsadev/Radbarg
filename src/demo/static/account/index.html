@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <title>حساب کاربری | رادبرگ</title>
+    <link rel="stylesheet" href="/app/account/account.css">
+    <script src="/app/account/account.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <a class="brand" href="/app/" aria-label="بازگشت به رادبرگ">
+        <span class="brand-mark" aria-hidden="true">ر</span>
+        <span>رادبرگ</span>
+      </a>
+
+      <section class="card" aria-labelledby="page-title">
+        <div class="eyebrow">مدیریت حساب</div>
+        <h1 id="page-title">ورود به رادبرگ</h1>
+        <p class="intro">برای نگهداری امن اسناد و گفت‌وگوهایتان وارد حساب شوید.</p>
+
+        <section class="session" aria-live="polite" aria-atomic="true">
+          <span class="session-dot" aria-hidden="true"></span>
+          <div>
+            <strong id="session-title">در حال بررسی وضعیت حساب…</strong>
+            <p id="session-detail">وضعیت ورود شما به‌صورت امن بررسی می‌شود.</p>
+          </div>
+          <button id="refresh-session" class="text-button" type="button">تازه‌سازی</button>
+        </section>
+
+        <div id="signed-out-panel">
+          <form id="signin-form" novalidate>
+            <label for="email">ورود با پیوند ایمیل</label>
+            <p class="field-hint">یک پیوند یک‌بارمصرف برایتان فرستاده می‌شود.</p>
+            <div class="email-row">
+              <input id="email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="320" placeholder="name@example.com" required>
+              <button id="email-submit" class="primary-button" type="submit">ارسال پیوند</button>
+            </div>
+          </form>
+
+          <div class="divider"><span>یا</span></div>
+          <button id="google-signin" class="google-button" type="button">
+            <span class="google-g" aria-hidden="true">G</span>
+            ادامه با Google
+          </button>
+        </div>
+
+        <section id="signed-in-panel" hidden>
+          <div class="signed-in-heading">
+            <span class="check-icon" aria-hidden="true">✓</span>
+            <div>
+              <h2>شما وارد شده‌اید</h2>
+              <p>می‌توانید روش دیگری را هم به همین حساب پیوند دهید.</p>
+            </div>
+          </div>
+
+          <a class="workspace-link" href="/app/workspace/">رفتن به فضای کار <span aria-hidden="true">←</span></a>
+
+          <form id="link-email-form" class="link-form" novalidate>
+            <label for="link-email">پیوند ایمیل به این حساب</label>
+            <div class="email-row">
+              <input id="link-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="320" placeholder="name@example.com" required>
+              <button id="link-email-submit" class="secondary-button" type="submit">ارسال پیوند</button>
+            </div>
+          </form>
+          <button id="google-link" class="google-button" type="button">
+            <span class="google-g" aria-hidden="true">G</span>
+            پیوند حساب Google
+          </button>
+          <button id="logout" class="logout-button" type="button">خروج از حساب</button>
+        </section>
+
+        <p id="message" class="message" role="status" aria-live="polite"></p>
+        <p class="privacy-note"><span aria-hidden="true">◆</span> پیوندهای ورود یک‌بارمصرف و زمان‌دار هستند.</p>
+      </section>
+      <footer>دسترسی به اسناد فقط برای حساب واردشده فراهم است.</footer>
+    </main>
+  </body>
+</html>

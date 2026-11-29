@@ -68,17 +68,23 @@ Set `RADBARG_LLM_API_KEY` to
 enable generated answers. The first API or worker request downloads the pinned
 E5 files unless they are already cached in the persistent model volume.
 
-For account-flow testing, apply the latest migrations and set `RADBARG_API_MODE`
-to `accounts`. Configure `RADBARG_PUBLIC_ORIGIN` as the exact HTTPS origin,
+For the account browser workspace, apply the latest migrations and set
+`RADBARG_API_MODE=accounts` in the API environment. The API serves the account UI
+on the same origin: `/` redirects to `/app/account/`, and a signed-in user can
+open `/app/workspace/`. This workspace uses the account document and conversation
+APIs; it is separate from the single-user `demo.server` UI described above.
+Configure `RADBARG_PUBLIC_ORIGIN` as the exact HTTPS origin,
 `RADBARG_GOOGLE_CLIENT_ID`, `RADBARG_GOOGLE_CLIENT_SECRET`, and the SMTP settings
 `RADBARG_SMTP_HOST`, `RADBARG_SMTP_PORT` (default 465), `RADBARG_SMTP_FROM`,
 `RADBARG_SMTP_USERNAME`, and `RADBARG_SMTP_PASSWORD` in the API process environment.
 Register `<public origin>/auth/google/callback` as the Google redirect URI.
 Serve the API behind HTTPS and keep authentication query strings out of proxy
-access logs. Account-mode generation and public release requirements are tracked
-in the [M6 delivery plan](docs/milestones/06-delivery-plan.md). Start at `/auth`
-in account mode. For credential-free local verification, use the disposable
-PostgreSQL test setup in the plan.
+access logs. The Compose API port binds to loopback but does not provide TLS by
+itself; configure a local HTTPS reverse proxy for browser account sign-in, with
+`RADBARG_PUBLIC_ORIGIN` matching that browser origin. Account-mode generation and
+public release requirements are tracked in the [M6 delivery plan](docs/milestones/06-delivery-plan.md).
+For credential-free automated verification, use the disposable PostgreSQL test
+setup and controlled identity/model adapters in that plan.
 
 Optional account-mode settings include `RADBARG_ADMIN_ACCOUNT_IDS` (comma-separated
 UUIDs), `RADBARG_PROVIDER_ALLOWED_ORIGINS` and `RADBARG_PROVIDER_FERNET_KEYS`
@@ -98,14 +104,14 @@ uv run --locked uvicorn api.server:create_app --factory --host 127.0.0.1 --port 
 uv run --locked radbarg-worker
 ```
 
-The API currently uses one configured local owner for development. It exposes
-owner-scoped document and conversation routes; `POST /conversations/{id}/messages`
-accepts a question and returns the persisted turn with citation availability.
-The worker uses the pinned multilingual E5 model and creates the configured
-Qdrant collection with 384 dimensions if it does not already exist. The vector
-collection must use the same embedding model and dimension for every indexed
-document. Multi-user sign-in, admin controls, subscriptions and production
-authentication remain planned for M6.
+In local API mode, one configured owner is resolved for development. In account
+mode, document and conversation ownership comes from the authenticated session;
+the browser workspace renders server-returned citation metadata. The worker uses
+the pinned multilingual E5 model and creates the configured Qdrant collection
+with 384 dimensions if it does not already exist. The vector collection must use
+the same embedding model and dimension for every indexed document. Provider
+settings and admin controls remain optional; there is no browser checkout or
+payment-provider integration.
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) (0.13.6 or newer), then run these commands from the project root. The project targets Python 3.13.
 

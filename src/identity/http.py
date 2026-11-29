@@ -19,7 +19,7 @@ from identity.service import IdentityConflict, IdentityService, InvalidCredentia
 SESSION_COOKIE = "radbarg_session"
 OIDC_BROWSER_COOKIE = "radbarg_oidc_browser"
 OIDC_FLOW_COOKIE = "radbarg_oidc_flow"
-_REDEEM_HTML = """<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>Sign in</title></head><body><main><h1>Sign in</h1><p>Confirm to use this one-time sign-in link.</p><button id="confirm" type="button">Continue</button><p id="result" role="status"></p><script>const p=new URLSearchParams(location.hash.slice(1));const token=p.get('token');const mode=p.get('mode');history.replaceState(null,'',location.pathname);const b=document.querySelector('#confirm');b.disabled=!token;b.addEventListener('click',async()=>{b.disabled=true;const path=mode==='link'?'/auth/link/redeem':'/auth/redeem';const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token})});document.querySelector('#result').textContent=r.ok?(mode==='link'?'Email linked.':'Signed in.'):'This link is invalid, expired, or requires the initiating account to remain signed in.';});</script></main></body></html>"""
+_REDEEM_HTML = """<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>Sign in</title></head><body><main><h1>Sign in</h1><p>Confirm to use this one-time sign-in link.</p><button id="confirm" type="button">Continue</button><p id="result" role="status"></p><a id="workspace" href="/app/workspace/" hidden>Open your workspace</a><script>const p=new URLSearchParams(location.hash.slice(1));const token=p.get('token');const mode=p.get('mode');history.replaceState(null,'',location.pathname);const b=document.querySelector('#confirm');b.disabled=!token;b.addEventListener('click',async()=>{b.disabled=true;const path=mode==='link'?'/auth/link/redeem':'/auth/redeem';const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token})});document.querySelector('#result').textContent=r.ok?(mode==='link'?'Email linked.':'Signed in.'):'This link is invalid, expired, or requires the initiating account to remain signed in.';if(r.ok){document.querySelector('#workspace').hidden=false;}});</script></main></body></html>"""
 _REDEEM_SCRIPT = _REDEEM_HTML.split("<script>", 1)[1].split("</script>", 1)[0]
 _AUTH_HTML = """<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>Radbarg sign in</title></head><body><main><h1>Sign in</h1><form id="email"><label>Email <input name="email" type="email" required maxlength="320"></label><button type="submit">Email me a sign-in link</button></form><button id="google" type="button">Continue with Google</button><p id="result" role="status"></p><script>const result=document.querySelector('#result');document.querySelector('#email').addEventListener('submit',async e=>{e.preventDefault();const email=new FormData(e.currentTarget).get('email');const r=await fetch('/auth/email',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email})});result.textContent=r.ok?'If the address can sign in, a link will be sent.':'Unable to request a link.';});document.querySelector('#google').addEventListener('click',async()=>{const r=await fetch('/auth/google',{method:'POST'});if(r.ok){location.assign((await r.json()).authorization_url);}else{result.textContent='Unable to start Google sign-in.';}});</script></main></body></html>"""
 _AUTH_SCRIPT = _AUTH_HTML.split("<script>", 1)[1].split("</script>", 1)[0]
@@ -133,6 +133,18 @@ def create_identity_router(
         if account_id is None:
             raise HTTPException(status_code=401, detail="authentication required")
         return account_id
+
+    @router.get("/session")
+    def session_status(request: Request, response: Response) -> dict[str, str | bool]:
+        """Expose only the current account ID; the session token stays HttpOnly."""
+        response.headers.update(no_store_headers())
+        token = request.cookies.get(SESSION_COOKIE)
+        account_id = (
+            service.resolve_session(token, datetime.now(UTC)) if token else None
+        )
+        if account_id is None:
+            return {"authenticated": False}
+        return {"authenticated": True, "account_id": str(account_id)}
 
     @router.post("/email/link", status_code=202)
     def request_email_linking(
@@ -286,6 +298,9 @@ def create_identity_router(
         response.delete_cookie(OIDC_BROWSER_COOKIE, path="/auth/google/callback")
         response.delete_cookie(OIDC_FLOW_COOKIE, path="/auth/google/callback")
         response.headers.update(no_store_headers())
+        if "text/html" in request.headers.get("accept", ""):
+            response.status_code = 303
+            response.headers["Location"] = "/app/workspace/"
         return {"status": outcome}
 
     @router.post("/logout", status_code=204)

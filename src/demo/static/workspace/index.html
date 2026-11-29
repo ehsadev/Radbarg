@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6ee">
+  <meta name="description" content="مدیریت فایل‌های PDF و گفتگوهای رادبرگ">
+  <title>فضای کار | رادبرگ</title>
+  <link rel="icon" type="image/svg+xml" href="../logo.svg">
+  <link rel="stylesheet" href="workspace.css">
+  <script src="workspace.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">رفتن به محتوای اصلی</a>
+  <header class="topbar">
+    <a class="brand" href="/app/workspace/" aria-label="رادبرگ، فضای کار"><img src="../logo.svg" alt="" width="42" height="42"><span><b>رادبرگ</b><small>فضای کار</small></span></a>
+    <div class="account"><span class="avatar" aria-hidden="true">ر</span><span class="account-copy"><span class="account-name">حساب کاربری</span><small id="account-id">در حال بررسی ورود…</small></span><button id="logout" class="button quiet" type="button">خروج</button></div>
+  </header>
+  <main id="main" class="layout">
+    <aside class="sidebar" aria-label="ناوبری فضای کار">
+      <p class="eyebrow">فضای شخصی</p>
+      <a class="nav-link active" href="#documents">کتابخانهٔ اسناد</a>
+      <a class="nav-link" href="#conversations">گفتگوها</a>
+      <div class="sidebar-note"><strong>پاسخ مستند</strong><p>پرسش‌ها با تکیه بر فایل‌های پردازش‌شدهٔ حساب شما پاسخ داده می‌شوند.</p></div>
+    </aside>
+    <div class="content">
+      <section class="welcome"><div><p class="eyebrow">رادبرگ · دستیار اسناد</p><h1>فضای کار شما</h1><p>فایل‌ها را مدیریت کنید و دربارهٔ محتوای آن‌ها سؤال بپرسید.</p></div><button id="new-conversation" class="button primary" type="button">گفتگوی تازه <span aria-hidden="true">＋</span></button></section>
+      <section id="documents" class="panel" aria-labelledby="documents-title">
+        <div class="panel-heading"><div><h2 id="documents-title">کتابخانهٔ اسناد</h2><p>فایل‌های PDF شما و وضعیت آماده‌سازی آن‌ها</p></div><span id="document-count" class="count">۰ سند</span></div>
+        <form id="upload-form" class="upload-box"><label class="upload-pick" for="pdf-file"><span class="upload-icon" aria-hidden="true">↑</span><span><b>افزودن فایل PDF</b><small>حداکثر حجم ۲۵ مگابایت</small></span></label><input id="pdf-file" type="file" accept="application/pdf,.pdf" required><button class="button outline" type="submit">بارگذاری</button></form>
+        <p id="document-status" class="feedback" role="status" aria-live="polite"></p>
+        <div class="table-wrap"><table><thead><tr><th scope="col">نام سند</th><th scope="col">وضعیت</th><th scope="col"><span class="sr-only">عملیات</span></th></tr></thead><tbody id="document-list"></tbody></table></div>
+        <button id="more-documents" class="button quiet more" type="button" hidden>نمایش اسناد بیشتر</button>
+        <div id="documents-empty" class="empty" hidden><span aria-hidden="true">▤</span><b>هنوز سندی ندارید</b><p>برای شروع، یک فایل PDF بارگذاری کنید.</p></div>
+      </section>
+      <section id="conversations" class="chat-layout" aria-label="گفتگوهای شما">
+        <section class="panel thread-panel" aria-labelledby="threads-title"><div class="panel-heading compact"><div><h2 id="threads-title">گفتگوها</h2><p>پرسش‌های قبلی شما</p></div><button id="new-conversation-side" class="icon-button" type="button" aria-label="گفتگوی تازه">＋</button></div><ul id="thread-list" class="thread-list"></ul><div id="threads-empty" class="empty small" hidden><p>گفتگویی ندارید. یک گفتگوی تازه بسازید.</p></div></section>
+        <section class="panel conversation" aria-labelledby="conversation-title"><div class="conversation-heading"><div><p class="eyebrow">گفتگو با اسناد</p><h2 id="conversation-title">گفتگوی تازه</h2></div><span id="ready-hint" class="ready-hint">پاسخ‌ها بر اساس اسناد آمادهٔ شما هستند</span></div>
+          <div id="messages" class="messages" role="log" aria-label="پیام‌های گفتگو" aria-live="polite"><div class="chat-empty"><span aria-hidden="true">✳</span><b>چه چیزی می‌خواهید بدانید؟</b><p>پرسش خود را بنویسید تا پاسخ همراه با ارجاع به منبع نمایش داده شود.</p></div></div>
+          <form id="question-form" class="composer"><label class="sr-only" for="question">پرسش شما</label><textarea id="question" rows="2" maxlength="8000" dir="auto" placeholder="پرسش خود را دربارهٔ اسناد بنویسید…" required></textarea><div class="composer-footer"><span>پاسخ‌ها ممکن است خطا داشته باشند؛ منبع را بررسی کنید.</span><button id="ask" class="button primary" type="submit">ارسال <span aria-hidden="true">↑</span></button></div></form><p id="chat-status" class="feedback" role="status" aria-live="polite"></p>
+        </section>
+      </section>
+      <footer class="footer">رادبرگ · گفتگو با اسناد شما</footer>
+    </div>
+  </main>
+  <template id="document-row-template"><tr><td><span class="file-mark" aria-hidden="true">PDF</span><bdi class="doc-name"></bdi></td><td><span class="status-pill"></span></td><td class="actions"><button class="delete-document" type="button">حذف</button></td></tr></template>
+  <template id="thread-template"><li><button class="thread-button" type="button"><span class="thread-mark" aria-hidden="true">◷</span><span class="thread-title"></span></button></li></template>
+</body>
+</html>

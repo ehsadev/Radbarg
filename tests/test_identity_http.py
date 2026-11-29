@@ -183,6 +183,28 @@ def test_login_entry_is_fixed_same_origin_page() -> None:
     assert "script-src" in response.headers["content-security-policy"]
 
 
+def test_session_endpoint_reports_only_signed_in_account_and_is_not_cached() -> None:
+    client, store, mailer, _, _ = build_app()
+    anonymous = client.get("/auth/session")
+    assert anonymous.status_code == 200
+    assert anonymous.json() == {"authenticated": False}
+    assert anonymous.headers["cache-control"] == "no-store"
+
+    headers = {"origin": "https://radbarg.example"}
+    client.post("/auth/email", json={"email": "user@example.com"}, headers=headers)
+    token = parse_qs(urlsplit(mailer.links[-1][1]).fragment)["token"][0]
+    redemption = client.post("/auth/redeem", json={"token": token}, headers=headers)
+    signed_in = client.get(
+        "/auth/session", cookies={SESSION_COOKIE: redemption.cookies[SESSION_COOKIE]}
+    )
+    assert signed_in.status_code == 200
+    assert signed_in.json() == {
+        "authenticated": True,
+        "account_id": str(next(iter(store.accounts))),
+    }
+    assert signed_in.headers["cache-control"] == "no-store"
+
+
 def test_oidc_callback_requires_same_browser_cookie_and_creates_session() -> None:
     client, store, _, exchanger, authorizations = build_app()
     start = client.post("/auth/google", headers={"origin": "https://radbarg.example"})
@@ -207,6 +229,28 @@ def test_oidc_callback_requires_same_browser_cookie_and_creates_session() -> Non
         },
     )
     assert callback.status_code == 200
+    assert callback.cookies[SESSION_COOKIE]
+    assert store.sessions
+
+
+def test_browser_oidc_callback_returns_to_account_workspace() -> None:
+    client, store, _, exchanger, authorizations = build_app()
+    start = client.post("/auth/google", headers={"origin": "https://radbarg.example"})
+    state = start.json()["authorization_url"].split("state=", 1)[1]
+    exchanger.claims = ValidatedOidcClaims(
+        "browser-google-sub", authorizations[0].nonce, "browser@example.com", True
+    )
+    callback = client.get(
+        "/auth/google/callback?code=auth-code&state=" + state,
+        cookies={
+            OIDC_BROWSER_COOKIE: start.cookies[OIDC_BROWSER_COOKIE],
+            OIDC_FLOW_COOKIE: start.cookies[OIDC_FLOW_COOKIE],
+        },
+        headers={"accept": "text/html"},
+        follow_redirects=False,
+    )
+    assert callback.status_code == 303
+    assert callback.headers["location"] == "/app/workspace/"
     assert callback.cookies[SESSION_COOKIE]
     assert store.sessions
 

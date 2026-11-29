@@ -1,0 +1,1833 @@
+{
+  "dataset_version": "m3-v2",
+  "selected_split": "comparison",
+  "case_count": 52,
+  "prediction_count": 52,
+  "top_k": 5,
+  "metrics": {
+    "overall": {
+      "all": {
+        "case_count": 52,
+        "outcomes": {
+          "not_run": 52
+        },
+        "retrieval": {
+          "evidence_recall_at_5": {
+            "numerator": 27,
+            "denominator": 52,
+            "value": 0.5192307692307693
+          },
+          "full_evidence_coverage_at_5": {
+            "numerator": 27,
+            "denominator": 52,
+            "value": 0.5192307692307693
+          }
+        },
+        "behavior_accuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "unsupported_answer_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "provider_error_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "retrieval_error_rate": {
+          "numerator": 0,
+          "denominator": 52,
+          "value": 0.0
+        },
+        "infrastructure_error_rate": {
+          "numerator": 0,
+          "denominator": 52,
+          "value": 0.0
+        },
+        "answer_correctness": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "citation_accuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "answer_citation_coverage": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "invalid_citation_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "unsupported_claim_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "unsupported_uncited_claims": 0,
+        "operations": {
+          "latency_ms_p50": 2284.1425000224262,
+          "latency_ms_p95": 2915.5352999805473,
+          "latency_samples": 52,
+          "prompt_tokens_total": null,
+          "completion_tokens_total": null,
+          "cost_usd_total": null
+        }
+      }
+    },
+    "language": {
+      "en": {
+        "case_count": 26,
+        "outcomes": {
+          "not_run": 26
+        },
+        "retrieval": {
+          "evidence_recall_at_5": {
+            "numerator": 14,
+            "denominator": 26,
+            "value": 0.5384615384615384
+          },
+          "full_evidence_coverage_at_5": {
+            "numerator": 14,
+            "denominator": 26,
+            "value": 0.5384615384615384
+          }
+        },
+        "behavior_accuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "unsupported_answer_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "provider_error_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "retrieval_error_rate": {
+          "numerator": 0,
+          "denominator": 26,
+          "value": 0.0
+        },
+        "infrastructure_error_rate": {
+          "numerator": 0,
+          "denominator": 26,
+          "value": 0.0
+        },
+        "answer_correctness": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "citation_accuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "answer_citation_coverage": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "invalid_citation_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "unsupported_claim_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "unsupported_uncited_claims": 0,
+        "operations": {
+          "latency_ms_p50": 2284.1425000224262,
+          "latency_ms_p95": 2915.5352999805473,
+          "latency_samples": 26,
+          "prompt_tokens_total": null,
+          "completion_tokens_total": null,
+          "cost_usd_total": null
+        }
+      },
+      "fa": {
+        "case_count": 26,
+        "outcomes": {
+          "not_run": 26
+        },
+        "retrieval": {
+          "evidence_recall_at_5": {
+            "numerator": 13,
+            "denominator": 26,
+            "value": 0.5
+          },
+          "full_evidence_coverage_at_5": {
+            "numerator": 13,
+            "denominator": 26,
+            "value": 0.5
+          }
+        },
+        "behavior_accuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "unsupported_answer_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "provider_error_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "retrieval_error_rate": {
+          "numerator": 0,
+          "denominator": 26,
+          "value": 0.0
+        },
+        "infrastructure_error_rate": {
+          "numerator": 0,
+          "denominator": 26,
+          "value": 0.0
+        },
+        "answer_correctness": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "citation_accuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "answer_citation_coverage": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "invalid_citation_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "unsupported_claim_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "unsupported_uncited_claims": 0,
+        "operations": {
+          "latency_ms_p50": 2258.3460999885574,
+          "latency_ms_p95": 2784.924699983094,
+          "latency_samples": 26,
+          "prompt_tokens_total": null,
+          "completion_tokens_total": null,
+          "cost_usd_total": null
+        }
+      }
+    },
+    "category": {
+      "cross_language": {
+        "case_count": 26,
+        "outcomes": {
+          "not_run": 26
+        },
+        "retrieval": {
+          "evidence_recall_at_5": {
+            "numerator": 1,
+            "denominator": 26,
+            "value": 0.038461538461538464
+          },
+          "full_evidence_coverage_at_5": {
+            "numerator": 1,
+            "denominator": 26,
+            "value": 0.038461538461538464
+          }
+        },
+        "behavior_accuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "unsupported_answer_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "provider_error_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "retrieval_error_rate": {
+          "numerator": 0,
+          "denominator": 26,
+          "value": 0.0
+        },
+        "infrastructure_error_rate": {
+          "numerator": 0,
+          "denominator": 26,
+          "value": 0.0
+        },
+        "answer_correctness": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "citation_accuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "answer_citation_coverage": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "invalid_citation_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "unsupported_claim_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "unsupported_uncited_claims": 0,
+        "operations": {
+          "latency_ms_p50": 2150.5925999954343,
+          "latency_ms_p95": 2915.5352999805473,
+          "latency_samples": 26,
+          "prompt_tokens_total": null,
+          "completion_tokens_total": null,
+          "cost_usd_total": null
+        }
+      },
+      "direct_lookup": {
+        "case_count": 26,
+        "outcomes": {
+          "not_run": 26
+        },
+        "retrieval": {
+          "evidence_recall_at_5": {
+            "numerator": 26,
+            "denominator": 26,
+            "value": 1.0
+          },
+          "full_evidence_coverage_at_5": {
+            "numerator": 26,
+            "denominator": 26,
+            "value": 1.0
+          }
+        },
+        "behavior_accuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "unsupported_answer_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "provider_error_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "retrieval_error_rate": {
+          "numerator": 0,
+          "denominator": 26,
+          "value": 0.0
+        },
+        "infrastructure_error_rate": {
+          "numerator": 0,
+          "denominator": 26,
+          "value": 0.0
+        },
+        "answer_correctness": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "citation_accuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "answer_citation_coverage": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "invalid_citation_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "unsupported_claim_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "unsupported_uncited_claims": 0,
+        "operations": {
+          "latency_ms_p50": 2348.407999990741,
+          "latency_ms_p95": 2811.8291000137106,
+          "latency_samples": 26,
+          "prompt_tokens_total": null,
+          "completion_tokens_total": null,
+          "cost_usd_total": null
+        }
+      }
+    },
+    "evidence_language": {
+      "en": {
+        "case_count": 26,
+        "outcomes": {
+          "not_run": 26
+        },
+        "retrieval": {
+          "evidence_recall_at_5": {
+            "numerator": 13,
+            "denominator": 26,
+            "value": 0.5
+          },
+          "full_evidence_coverage_at_5": {
+            "numerator": 13,
+            "denominator": 26,
+            "value": 0.5
+          }
+        },
+        "behavior_accuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "unsupported_answer_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "provider_error_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "retrieval_error_rate": {
+          "numerator": 0,
+          "denominator": 26,
+          "value": 0.0
+        },
+        "infrastructure_error_rate": {
+          "numerator": 0,
+          "denominator": 26,
+          "value": 0.0
+        },
+        "answer_correctness": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "citation_accuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "answer_citation_coverage": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "invalid_citation_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "unsupported_claim_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "unsupported_uncited_claims": 0,
+        "operations": {
+          "latency_ms_p50": 2200.847000000067,
+          "latency_ms_p95": 2644.520300003933,
+          "latency_samples": 26,
+          "prompt_tokens_total": null,
+          "completion_tokens_total": null,
+          "cost_usd_total": null
+        }
+      },
+      "fa": {
+        "case_count": 26,
+        "outcomes": {
+          "not_run": 26
+        },
+        "retrieval": {
+          "evidence_recall_at_5": {
+            "numerator": 14,
+            "denominator": 26,
+            "value": 0.5384615384615384
+          },
+          "full_evidence_coverage_at_5": {
+            "numerator": 14,
+            "denominator": 26,
+            "value": 0.5384615384615384
+          }
+        },
+        "behavior_accuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "unsupported_answer_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "provider_error_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "retrieval_error_rate": {
+          "numerator": 0,
+          "denominator": 26,
+          "value": 0.0
+        },
+        "infrastructure_error_rate": {
+          "numerator": 0,
+          "denominator": 26,
+          "value": 0.0
+        },
+        "answer_correctness": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "citation_accuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "answer_citation_coverage": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "invalid_citation_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "unsupported_claim_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "unsupported_uncited_claims": 0,
+        "operations": {
+          "latency_ms_p50": 2302.7531999978237,
+          "latency_ms_p95": 3031.007399986265,
+          "latency_samples": 26,
+          "prompt_tokens_total": null,
+          "completion_tokens_total": null,
+          "cost_usd_total": null
+        }
+      }
+    },
+    "split": {
+      "comparison": {
+        "case_count": 52,
+        "outcomes": {
+          "not_run": 52
+        },
+        "retrieval": {
+          "evidence_recall_at_5": {
+            "numerator": 27,
+            "denominator": 52,
+            "value": 0.5192307692307693
+          },
+          "full_evidence_coverage_at_5": {
+            "numerator": 27,
+            "denominator": 52,
+            "value": 0.5192307692307693
+          }
+        },
+        "behavior_accuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "unsupported_answer_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "provider_error_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "retrieval_error_rate": {
+          "numerator": 0,
+          "denominator": 52,
+          "value": 0.0
+        },
+        "infrastructure_error_rate": {
+          "numerator": 0,
+          "denominator": 52,
+          "value": 0.0
+        },
+        "answer_correctness": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "citation_accuracy": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "answer_citation_coverage": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "invalid_citation_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "unsupported_claim_rate": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        },
+        "unsupported_uncited_claims": 0,
+        "operations": {
+          "latency_ms_p50": 2284.1425000224262,
+          "latency_ms_p95": 2915.5352999805473,
+          "latency_samples": 52,
+          "prompt_tokens_total": null,
+          "completion_tokens_total": null,
+          "cost_usd_total": null
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "case_id": "en-fact-13",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2320.566999987932,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "fa-fact-13",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2158.178699988639,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "en-fact-14",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2012.292500003241,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "fa-fact-14",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2784.924699983094,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "en-fact-15",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2200.847000000067,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "fa-fact-15",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2258.3460999885574,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "en-fact-16",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2627.0625999895856,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "fa-fact-16",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 3031.958300009137,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "en-fact-17",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2811.8291000137106,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "fa-fact-17",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2653.5381999856327,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "en-fact-18",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2590.769000002183,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "fa-fact-18",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2452.626300015254,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "en-fact-19",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2644.520300003933,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "fa-fact-19",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2506.796800007578,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "en-fact-20",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2290.34770000726,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "fa-fact-20",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2290.218799986178,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "en-fact-21",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2121.516299986979,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "fa-fact-21",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2419.547199999215,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "en-fact-22",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2143.890100007411,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "fa-fact-22",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2140.640900004655,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "en-fact-23",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2361.5319000091404,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "fa-fact-23",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2658.915199979674,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "en-fact-24",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2374.5814000139944,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "fa-fact-24",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2302.7531999978237,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "en-fact-25",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2284.1425000224262,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "fa-fact-25",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2348.407999990741,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "en-fa-cross-13",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 0.0,
+      "evidence_covered_at_k": false,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 0,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2150.5925999954343,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "fa-en-cross-13",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 0.0,
+      "evidence_covered_at_k": false,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 0,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2256.685699976515,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "en-fa-cross-14",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 0.0,
+      "evidence_covered_at_k": false,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 0,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2265.3474000107963,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "fa-en-cross-14",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 0.0,
+      "evidence_covered_at_k": false,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 0,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2541.433299978962,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "en-fa-cross-15",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 0.0,
+      "evidence_covered_at_k": false,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 0,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2391.5904999885242,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "fa-en-cross-15",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 0.0,
+      "evidence_covered_at_k": false,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 0,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2125.658000004478,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "en-fa-cross-16",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 0.0,
+      "evidence_covered_at_k": false,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 0,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2052.9013000195846,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "fa-en-cross-16",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 0.0,
+      "evidence_covered_at_k": false,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 0,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2149.816599994665,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "en-fa-cross-17",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 1.0,
+      "evidence_covered_at_k": true,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 1,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 1999.0695000160486,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "fa-en-cross-17",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 0.0,
+      "evidence_covered_at_k": false,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 0,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2187.8775999939535,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "en-fa-cross-18",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 0.0,
+      "evidence_covered_at_k": false,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 0,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2315.686900023138,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "fa-en-cross-18",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 0.0,
+      "evidence_covered_at_k": false,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 0,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2117.3330000019632,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "en-fa-cross-19",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 0.0,
+      "evidence_covered_at_k": false,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 0,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 1993.5549999936484,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "fa-en-cross-19",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 0.0,
+      "evidence_covered_at_k": false,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 0,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2058.664000011049,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "en-fa-cross-20",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 0.0,
+      "evidence_covered_at_k": false,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 0,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2091.505500022322,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "fa-en-cross-20",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 0.0,
+      "evidence_covered_at_k": false,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 0,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2177.4893999972846,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "en-fa-cross-21",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 0.0,
+      "evidence_covered_at_k": false,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 0,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2225.428000005195,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "fa-en-cross-21",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 0.0,
+      "evidence_covered_at_k": false,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 0,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 1969.514500000514,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "en-fa-cross-22",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 0.0,
+      "evidence_covered_at_k": false,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 0,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 1953.868100012187,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "fa-en-cross-22",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 0.0,
+      "evidence_covered_at_k": false,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 0,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 1955.601099994965,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "en-fa-cross-23",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 0.0,
+      "evidence_covered_at_k": false,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 0,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 3031.007399986265,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "fa-en-cross-23",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 0.0,
+      "evidence_covered_at_k": false,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 0,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2490.9343000035733,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "en-fa-cross-24",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 0.0,
+      "evidence_covered_at_k": false,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 0,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2915.5352999805473,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "fa-en-cross-24",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 0.0,
+      "evidence_covered_at_k": false,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 0,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2508.9260999811813,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "en-fa-cross-25",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 0.0,
+      "evidence_covered_at_k": false,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 0,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2410.366599971894,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "fa-en-cross-25",
+      "expected_behavior": "answer",
+      "observed_behavior": "not_run",
+      "error_stage": null,
+      "behavior_correct": null,
+      "evidence_recall_at_k": 0.0,
+      "evidence_covered_at_k": false,
+      "required_evidence_units": 1,
+      "retrieved_evidence_units": 0,
+      "returned_citations": 0,
+      "invalid_citations": 0,
+      "unsupported_claims": 0,
+      "claims_count": 0,
+      "unsupported_uncited_claims": 0,
+      "citation_judgments": 0,
+      "supported_citation_pairs": 0,
+      "correctness": null,
+      "latency_ms": 2099.8783000104595,
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "cost_usd": null
+    }
+  ]
+}

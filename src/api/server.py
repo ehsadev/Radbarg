@@ -15,6 +15,7 @@ from administration.postgres import PostgresAdministrationStore
 from administration.service import AdminAction, AdministrationService
 from answers.application import ProviderError
 from api.app import create_app as build_app
+from api.frontend import mount_frontend
 from conversations.account_answering import AccountAnswerer
 from conversations.answering import PersistentRagAnswerer
 from conversations.service import AnswerTurn, ConversationAnswerer, MessageRecord
@@ -198,6 +199,8 @@ def create_app() -> FastAPI:
                     )
                 )
             )
+    if mode == "accounts":
+        mount_frontend(app)
     app.router.on_shutdown.append(engine.dispose)
     return app
 

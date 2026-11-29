@@ -4,6 +4,13 @@ Use this log when a finding needs follow-up, changes an implementation decision,
 
 ## Open
 
+### RB-020 · Account UI cannot open the original PDF source
+
+- **Milestone:** [M7](milestones/07-account-frontend.md)
+- **Type and status:** Missing browser API capability, open.
+- **Observation:** The account conversation API returns the original document ID, one-based physical page, excerpt, provenance and availability. It does not expose an authenticated PDF view/download route. The account workspace can show the trusted citation metadata but cannot open the source PDF at the cited page.
+- **Next action:** Design an owner-scoped PDF response route with safe content disposition, range/size behavior and a viewer page-fragment convention. Test that one account cannot fetch another account's file before adding citation links.
+
 ### RB-017 · OCR quality and multi-user product decisions
 
 - **Milestone:** [M6](milestones/06-accounts-ocr-subscriptions.md)

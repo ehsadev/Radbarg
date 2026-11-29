@@ -6,6 +6,35 @@ The browser workspace shows how a PDF becomes a searchable index and how a
 question becomes an answer with source pages. The CLI exposes extraction,
 retrieval, generation and evaluation separately.
 
+## Architecture
+
+```mermaid
+flowchart LR
+  Developer[Developer] --> CLI[CLI]
+  Browser[Browser] --> Demo[Standalone loopback workspace]
+  Browser -->|Same-origin account UI| API[FastAPI]
+  CLI --> Core[PDF retrieval and answer logic]
+  Demo --> Core
+  Demo --> Local[(Local PDFs and model indexes)]
+  subgraph Persistent[Persistent runtime]
+    API -->|Metadata and jobs| PG[(PostgreSQL)]
+    API -->|Original PDFs| Files[(Shared PDF volume)]
+    Worker[Ingestion and cleanup worker] -->|Claim jobs| PG
+    Files -->|Read PDFs| Worker
+    Worker -->|Publish vectors| Q[(Qdrant)]
+    API -->|Owner-scoped search| Q
+  end
+  API --> Core
+  Worker --> Core
+  Core -->|Optional generation| Provider[Configured model API]
+```
+
+Python 3.13 powers the CLI and services. PyMuPDF handles extraction, Tesseract
+handles worker OCR, and multilingual E5 runs via ONNX Runtime. FastAPI serves the
+persistent API and plain HTML, CSS, and JavaScript for the account interface.
+SQLAlchemy and Alembic support PostgreSQL persistence. Qdrant stores the
+rebuildable vector index. See the [architecture overview](docs/architecture/overview.md).
+
 ## Run the browser demo
 
 ![Radbarg workspace with a cited answer and a link to the source page](docs/assets/radbarg-demo.webp)
@@ -190,19 +219,37 @@ The first run also needs the local E5 model artifacts described above.
 
 ```sh
 uv run --locked radbarg evaluate validate data/m3
-uv run --locked radbarg evaluate retrieve data/m3 --split comparison --output reports/m3-v3/baseline.jsonl --config-output reports/m3-v3/baseline-config.json
-uv run --locked radbarg evaluate score data/m3 reports/m3-v3/baseline.jsonl --split comparison --output reports/m3-v3/baseline-report.json
 uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked mypy
 uv run --locked pytest
 ```
 
+See the [contribution guide](docs/development/contribution-guide.md) for how to
+extend a capability and record verification. Use new output paths when running
+an [evaluation comparison](docs/evaluation.md).
+
+## Security
+
+Local API mode uses one configured development owner. Account mode derives
+ownership from a persisted session and checks browser origin for cookie-authenticated
+writes. Keep credentials in private environment settings. Configured model
+providers receive the data described in the [security model](docs/security/security-model.md).
+
+## License
+
+No license file is present in the repository.
+
 ## Project documentation
 
 - [Project status, progress and next action](docs/roadmap.md)
 - [Documentation index and tracking workflow](docs/README.md)
 - [Architecture and data contracts](docs/architecture.md)
+- [Complete module inventory](docs/architecture/module-map.md)
+- [HTTP API reference](docs/api/api-reference.md)
+- [Deployment and environment configuration](docs/deployment/deployment-guide.md)
+- [Processing workflows and request sequences](docs/workflows/main-workflows.md)
+- [Persistence model](docs/database/schema.md)
 - [Evaluation protocol](docs/evaluation.md)
 - [Agent tools, skills, and primary references](docs/agent-toolkit.md)
 - [Coding agent instructions](AGENTS.md)

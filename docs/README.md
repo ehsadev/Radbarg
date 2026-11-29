@@ -1,6 +1,14 @@
-# Radbarg development records
+# Radbarg documentation
 
 Start with the [dashboard](roadmap.md) for the current milestone, verified progress and next action. Use the [issue log](issues.md) to follow bugs, blockers and pending checks across milestones.
+
+| Topic | Documentation |
+| --- | --- |
+| Orientation | [System architecture](architecture/overview.md), [module inventory](architecture/module-map.md), [integrations](architecture/integrations.md) |
+| Processing | [Data flow](workflows/main-workflows.md), [request sequences](workflows/sequence-diagrams.md), [evaluation](evaluation.md) |
+| Interfaces | [HTTP API reference](api/api-reference.md), [architecture contracts](architecture.md), [persistence model](database/schema.md) |
+| Operations | [Deployment and configuration](deployment/deployment-guide.md), [security model](security/security-model.md) |
+| Development | [Getting started](development/getting-started.md), [contribution guide](development/contribution-guide.md) |
 
 ## How to record work
 

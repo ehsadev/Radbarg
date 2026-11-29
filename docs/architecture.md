@@ -72,14 +72,14 @@ returns model IDs and labels. Online embeddings send separate document
 and query inputs, validate vector dimensions, and use an index namespace
 keyed by model and dimensions.
 
-This loopback demo configuration is separate from the planned account product. The product supports two provider modes:
+The loopback demo has separate configuration from account mode. The account design defines two provider modes:
 
 | Mode | Configuration and access |
 |---|---|
-| User-provided compatible API | The user supplies an OpenAI-compatible base URL, model ID and API key. The settings can be customized per account. |
-| Radbarg hosted models | Radbarg configures the available model endpoints, including NVIDIA models. Access is granted by the account's active subscription and does not require a user API key. |
+| User-provided compatible API | Optional routes persist an allowed HTTPS origin, model ID and encrypted API key. Personal outbound transport remains unwired. |
+| Radbarg hosted models | Account mode can use one server-configured OpenAI-compatible provider. Access requires a subscription and answer quota. |
 
-The provider adapter maps both modes to the same internal generation and embedding contracts. Persist user keys encrypted with a managed encryption key, return only a redacted configured/not-configured state, and exclude keys from logs, traces and errors. Validate user-provided endpoints and outbound destinations to prevent server-side request forgery. Enforce provider and model allowlists, usage quotas and subscription entitlements on the server. Users of hosted models cannot override the endpoint or model identifier from request data. Record which provider mode and model handled a request without recording credentials.
+The hosted provider implements the generation contract. Personal credential persistence uses encryption and redacted readback. Outbound destination enforcement for a future personal transport remains a release requirement. See the [integration inventory](architecture/integrations.md) and [release plan](milestones/06-delivery-plan.md).
 
 ## API and persistence
 
@@ -98,9 +98,9 @@ Introduce persistence after the local evaluation baseline. Keep a modular monoli
 | `documents` | UUID, owner FK, storage key, original filename, SHA-256 digest, status and timestamps. Duplicate policy is scoped to the owner. |
 | `ingestion_jobs` | UUID, document FK, index revision, state, attempt count and last error. Ensure one job per document revision. |
 | `conversations` | UUID, owner FK and timestamps. |
-| `messages` | UUID, conversation FK, role, content, status and timestamps. Decide citation persistence and deletion behavior together before this schema lands. |
+| `messages` | UUID, conversation FK, role, content, status and timestamps. Citation snapshots are stored in a separate table. |
 
-The first API release is a local, single-user deployment. Resolve one configured `RADBARG_LOCAL_OWNER_ID` to a stable owner row at startup; never accept an owner ID from request data. This is a development boundary, not production authentication. Before multi-user exposure, replace it with OIDC/JWT validation and derive the owner from the verified subject.
+Local mode resolves one configured `RADBARG_LOCAL_OWNER_ID` to a stable owner row at startup. Account mode derives ownership from an opaque session backed by PostgreSQL. See the [security model](security/security-model.md).
 
 The document catalog owns document identity, ownership and processing status. Its Python contracts live in `documents.contracts`, while document registration and owner-scoped reads are application use cases in `documents.service`. FastAPI resolves the configured owner at startup through the `OwnerRegistry` port and calls the application service. The PostgreSQL adapter implements catalog and owner-registry ports; the file adapter implements durable storage. Neither HTTP routes nor application use cases depend on SQLAlchemy rows. The PostgreSQL adapter stores the configured UUID as the user ID and reserves the identity subject `local:<uuid>` for that row. The FastAPI dependency reads the resolved UUID from application state.
 
@@ -108,9 +108,7 @@ The document registration use case owns the sequence of content hashing, duplica
 
 Apply the initial schema with `uv run --locked alembic upgrade head` using `RADBARG_DATABASE_URL` set to a `postgresql+psycopg://` URL. The API composition function `api.app.create_app` takes the configured owner UUID string and a SQLAlchemy engine for the migrated database.
 
-The first document API slice exposes upload, listing and status under `/documents`; upload returns `202 Accepted` with the document ID and `queued` status. Use cursor pagination with a bounded page size. Scope duplicate detection to the owner and SHA-256; an existing non-deleted document is returned rather than enqueued again. Keep deletion and conversation routes in later slices.
-
-A duplicate upload response carries the existing document's current status. List requests default to 20 documents and accept limits from 1 through 100. The initial schema enforces one document per owner and SHA-256. Revisit that constraint with the deletion lifecycle in step 04.5.
+The [HTTP API reference](api/api-reference.md) covers upload, owner-scoped listing and status, deletion, and conversations. A duplicate upload carries the existing document's current status.
 
 Ingestion is an independently runnable worker polling PostgreSQL jobs. Upload streams to local durable storage with a byte limit, then commits document and job metadata. A document is searchable only after all vectors for its revision are upserted and PostgreSQL marks it ready. Retries reuse deterministic point IDs derived from document/revision/chunk IDs. Store errors as bounded, sanitized codes, not raw exception text or document contents. Qdrant is rebuildable and never the ownership authority.
 
@@ -157,7 +155,7 @@ Keep request and response schemas at the HTTP edge, persistence rows inside `doc
 - Use deterministic vector IDs for a document revision and a retryable processing job. Mark a revision ready after its index update succeeds. Make deletion immediately ineligible for future retrieval and retry file/vector cleanup after partial failure.
 - Before exposing the API, test cross-user access, interrupted ingestion, repeated jobs and deletion with previously cited content. Ensure conversation responses enforce the chosen deletion policy.
 
-## Multi-user product direction
+## Account architecture and release requirements
 
 The next product stage builds on the document catalog as a modular monolith. Identity, document processing, billing and administration are separate application modules with explicit interfaces and shared PostgreSQL ownership IDs. The HTTP layer remains an adapter. Provider-specific OAuth, mail and payment SDKs stay in infrastructure adapters.
 
@@ -167,7 +165,7 @@ The next product stage builds on the document catalog as a modular monolith. Ide
 - Keep one internal UUID user ID regardless of sign-in method. Store external identities as provider and subject pairs with a unique constraint. Never use email alone as a durable Google identity key.
 - Use secure, HTTP-only, same-site session cookies for the browser and CSRF protection on state-changing routes. Validate OAuth state and nonce. Resolve every document owner from the session, never from request fields.
 - Support linking a verified email identity to Google only after proving control of both identities. Define account recovery, session expiry and revocation before public release.
-- Replace the local owner startup dependency before enabling multi-user routes. Exercise authorization across users on every document and admin operation.
+- Exercise authorization across users on every document and admin operation before release.
 
 The account API factory resolves document and conversation ownership from an
 opaque bearer session and rejects requests without a valid session. The existing
@@ -207,4 +205,4 @@ are configurable adapters. Local acceptance uses controlled substitutes.
 
 - Review PyMuPDF licensing before choosing the repository license and distribution model. Run text quality checks before committing to layout or OCR tooling.
 - Measure chunk size, overlap, ranking cutoffs and evidence coverage before adding hybrid search, reranking or other retrieval stages.
-- Decide conversation citation persistence and deletion semantics before adding conversation tables.
+- Review the current [citation persistence and deletion semantics](database/schema.md) when adding original-PDF navigation to account mode.
